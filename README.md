@@ -190,3 +190,19 @@ Run the implementation planning workflow for the navigation pill switcher views 
 **[21]** Commit.
 
 ---
+
+**[22]** /speckit-tasks
+
+Run the task generation workflow for the navigation pill switcher views implementation plan. Minimal tests requested — include only critical backend service function tests and a role-based pill visibility test.
+
+---
+
+**[23]** /speckit-implement
+
+Implement the navigation pill switcher views feature (002-nav-pill-views). All 17 tasks completed across 6 phases: (1) Added `IdeaStats` type and `getMyIdeas()`/`getIdeaStats()` to the API service layer. (2) Added `listBySubmitter()` and `getStats()` to the backend service, wired up `GET /api/ideas/mine` and `GET /api/ideas/stats` routes with auth and admin enforcement. (3) Created `PillNav.tsx` (responsive: vertical on desktop, horizontal on mobile) and refactored `IdeasPage` into a three-view container. (4) Created `ProfileView.tsx` showing user profile info and own ideas with empty-state and skeleton loading. (5) Created `ReviewView.tsx` with status filter tabs, count badges, and client-side filtering. (6) Polish: active pill visual state and responsive layout verified.
+
+---
+
+**[24]** Commit.
+
+---

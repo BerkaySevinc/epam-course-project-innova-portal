@@ -30,3 +30,10 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
+
+export interface IdeaStats {
+  Submitted: number;
+  'Under Review': number;
+  Accepted: number;
+  Rejected: number;
+}

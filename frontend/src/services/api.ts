@@ -1,4 +1,4 @@
-import type { AuthResponse, Idea, IdeaDetail } from '../types';
+import type { AuthResponse, Idea, IdeaDetail, IdeaStats } from '../types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api';
 
@@ -72,4 +72,12 @@ export async function updateIdeaStatus(
     method: 'PATCH',
     body: JSON.stringify({ status, comment }),
   });
+}
+
+export async function getMyIdeas(): Promise<{ ideas: Idea[] }> {
+  return request<{ ideas: Idea[] }>('/ideas/mine');
+}
+
+export async function getIdeaStats(): Promise<{ stats: IdeaStats }> {
+  return request<{ stats: IdeaStats }>('/ideas/stats');
 }
