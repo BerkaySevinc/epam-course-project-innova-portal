@@ -6,9 +6,9 @@
 
 ## Summary
 
-Hide submitter names from regular users on all idea surfaces (list, detail, profile) while keeping them visible to admins. Add a server-computed `isOwn: boolean` field to every idea response so the frontend can display a "You" self-indicator on the submitter's own ideas — without exposing any identity information to other users.
+Hide submitter names from **all users** (employee and admin) on all idea surfaces (list, detail, profile). No user, regardless of role, ever receives a `submitterName` field in idea API responses. Add a server-computed `isOwn: boolean` field to every idea response so the frontend can display a "You" self-indicator on the submitter's own ideas — without exposing any identity information to anyone else.
 
-**Approach**: Pure response-shaping change. No DB migration. `mapRow()` gains a `callerId` parameter and computes `isOwn`. `submitterName` continues to be omitted for non-admin callers (already implemented). Frontend renders a "You" badge when `idea.isOwn === true`.
+**Approach**: Pure response-shaping change. No DB migration. `mapRow()` gains a `callerId` parameter and computes `isOwn`. `submitterName` is unconditionally omitted from all API responses (role-based conditional removed). Frontend renders a "You" badge when `idea.isOwn === true`; admin-specific `submitterName` rendering removed.
 
 ## Technical Context
 

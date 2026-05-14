@@ -22,6 +22,7 @@ export interface Idea {
   submitterName?: string;
   voteScore: number;
   userVote: 'up' | 'down' | null;
+  isOwn: boolean;
 }
 
 export interface IdeaDetail extends Idea {

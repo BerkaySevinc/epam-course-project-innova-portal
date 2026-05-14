@@ -85,6 +85,25 @@ export default function IdeaCard({ idea, index = 0, showVote = true }: Props) {
                 <span>{idea.submitterName}</span>
               </>
             )}
+            {idea.isOwn && (
+              <span
+                style={{
+                  background: 'rgba(139,92,246,0.15)',
+                  border: '1px solid rgba(139,92,246,0.35)',
+                  color: '#a78bfa',
+                  borderRadius: '0.375rem',
+                  padding: '0.05rem 0.45rem',
+                  fontSize: '0.7rem',
+                  fontWeight: 600,
+                  letterSpacing: '0.02em',
+                  animation: 'enterFade 0.3s var(--spring-easing) both',
+                  willChange: 'transform',
+                  display: 'inline-block',
+                }}
+              >
+                You
+              </span>
+            )}
           </div>
         </div>
       </div>

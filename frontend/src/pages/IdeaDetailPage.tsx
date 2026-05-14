@@ -74,11 +74,24 @@ export default function IdeaDetailPage() {
                     <span>{new Date(idea.submittedAt).toLocaleString()}</span>
                   </>
                 )}
-                {currentUser?.role === 'admin' && idea.submitterName && (
-                  <>
-                    <span>·</span>
-                    <span>by {idea.submitterName}</span>
-                  </>
+                {idea.isOwn && (
+                  <span
+                    style={{
+                      background: 'rgba(139,92,246,0.15)',
+                      border: '1px solid rgba(139,92,246,0.35)',
+                      color: '#a78bfa',
+                      borderRadius: '0.375rem',
+                      padding: '0.1rem 0.55rem',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.02em',
+                      animation: 'enterFade 0.3s var(--spring-easing) both',
+                      willChange: 'transform',
+                      display: 'inline-block',
+                    }}
+                  >
+                    You
+                  </span>
                 )}
               </div>
 

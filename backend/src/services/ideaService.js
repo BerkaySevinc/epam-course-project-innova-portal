@@ -29,7 +29,7 @@ function fetchAttachments(ideaIds) {
   return map;
 }
 
-function mapRow(row, callerRole, attachmentRows = []) {
+function mapRow(row, callerRole, attachmentRows = [], callerId = null) {
   if (!row) return null;
   const idea = {
     id: row.id,
@@ -39,10 +39,8 @@ function mapRow(row, callerRole, attachmentRows = []) {
     submittedAt: row.submitted_at ?? null,
     voteScore: row.vote_score ?? 0,
     userVote: row.user_vote ?? null,
+    isOwn: callerId != null && row.submitter_id === Number(callerId),
   };
-  if (callerRole === 'admin' && row.submitter_name !== undefined) {
-    idea.submitterName = row.submitter_name;
-  }
   if (row.description !== undefined) idea.description = row.description;
   if (row.file_path) idea.fileUrl = `/uploads/${row.file_path.split('/').pop()}`;
   if (row.file_original_name) idea.fileOriginalName = row.file_original_name;
@@ -165,15 +163,13 @@ export async function removeAttachment(attachmentId, callerId) {
 }
 
 export async function list(callerRole, callerId = null) {
-  const nameCol = callerRole === 'admin' ? ', u.name AS submitter_name' : '';
   const userId = callerId ?? -1;
   const rows = db
     .prepare(
-      `SELECT i.*${nameCol},
+      `SELECT i.*,
         COALESCE(SUM(CASE WHEN v.direction = 'up' THEN 1 WHEN v.direction = 'down' THEN -1 ELSE 0 END), 0) AS vote_score,
         MAX(CASE WHEN v.user_id = ? THEN v.direction ELSE NULL END) AS user_vote
        FROM ideas i
-       LEFT JOIN users u ON i.submitter_id = u.id
        LEFT JOIN idea_votes v ON v.idea_id = i.id
        WHERE i.status != 'Draft'
        GROUP BY i.id
@@ -181,19 +177,17 @@ export async function list(callerRole, callerId = null) {
     )
     .all(userId);
   const attMap = fetchAttachments(rows.map((r) => r.id));
-  return rows.map((r) => mapRow(r, callerRole, attMap[r.id] ?? []));
+  return rows.map((r) => mapRow(r, callerRole, attMap[r.id] ?? [], callerId));
 }
 
 export async function getById(id, callerRole, callerId) {
-  const nameCol = callerRole === 'admin' ? ', u.name AS submitter_name' : '';
   const userId = callerId ?? -1;
   const row = db
     .prepare(
-      `SELECT i.*${nameCol}, e.comment AS admin_comment, e.evaluated_at,
+      `SELECT i.*, e.comment AS admin_comment, e.evaluated_at,
         COALESCE(SUM(CASE WHEN v.direction = 'up' THEN 1 WHEN v.direction = 'down' THEN -1 ELSE 0 END), 0) AS vote_score,
         MAX(CASE WHEN v.user_id = ? THEN v.direction ELSE NULL END) AS user_vote
        FROM ideas i
-       LEFT JOIN users u ON i.submitter_id = u.id
        LEFT JOIN evaluations e ON e.idea_id = i.id
        LEFT JOIN idea_votes v ON v.idea_id = i.id
        WHERE i.id = ?
@@ -203,7 +197,7 @@ export async function getById(id, callerRole, callerId) {
   if (!row) return null;
   if (row.status === 'Draft' && row.submitter_id !== callerId) return null;
   const attMap = fetchAttachments([id]);
-  return mapRow(row, callerRole, attMap[id] ?? []);
+  return mapRow(row, callerRole, attMap[id] ?? [], callerId);
 }
 
 export async function updateStatus(ideaId, evaluatorId, newStatus, comment) {
@@ -225,14 +219,14 @@ export async function updateStatus(ideaId, evaluatorId, newStatus, comment) {
 export async function listBySubmitter(submitterId) {
   const rows = db
     .prepare(
-      `SELECT id, title, category, status, submitted_at
+      `SELECT id, title, category, status, submitted_at, submitter_id
        FROM ideas
        WHERE submitter_id = ?
        ORDER BY CASE WHEN status = 'Draft' THEN 0 ELSE 1 END ASC, submitted_at DESC`
     )
     .all(submitterId);
   const attMap = fetchAttachments(rows.map((r) => r.id));
-  return rows.map((r) => mapRow(r, 'employee', attMap[r.id] ?? []));
+  return rows.map((r) => mapRow(r, 'employee', attMap[r.id] ?? [], submitterId));
 }
 
 export async function getStats() {

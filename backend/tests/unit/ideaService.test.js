@@ -46,11 +46,9 @@ describe('list', () => {
     ideas.forEach((i) => expect(i.submitterName).toBeUndefined());
   });
 
-  it('shows submitter_name for admins', async () => {
+  it('hides submitter_name from admins (universal anonymity)', async () => {
     const ideas = await list('admin');
-    if (ideas.length > 0) {
-      expect('submitterName' in ideas[0]).toBe(true);
-    }
+    ideas.forEach((i) => expect(i.submitterName).toBeUndefined());
   });
 });
 
@@ -221,5 +219,86 @@ describe('retractVote', () => {
     const result = await retractVote(user.id, idea.id);
     expect(result.voteScore).toBe(0);
     expect(result.userVote).toBeNull();
+  });
+});
+
+describe('list — isOwn field', () => {
+  it('sets isOwn=true for the submitter', async () => {
+    const { user } = await register('OwnUser1', 'ownuser1@test.com', 'password123');
+    await create(user.id, {
+      title: 'Own Idea Test',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const ideas = await list('employee', user.id);
+    const own = ideas.find((i) => i.title === 'Own Idea Test');
+    expect(own).toBeDefined();
+    expect(own.isOwn).toBe(true);
+  });
+
+  it('sets isOwn=false for another user', async () => {
+    const { user: poster } = await register('OwnPoster1', 'ownposter1@test.com', 'password123');
+    const { user: viewer } = await register('OwnViewer1', 'ownviewer1@test.com', 'password123');
+    await create(poster.id, {
+      title: 'Not My Idea',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const ideas = await list('employee', viewer.id);
+    const other = ideas.find((i) => i.title === 'Not My Idea');
+    expect(other).toBeDefined();
+    expect(other.isOwn).toBe(false);
+  });
+
+  it('sets isOwn=false when callerId is null', async () => {
+    const { user } = await register('OwnNull1', 'ownnull1@test.com', 'password123');
+    await create(user.id, {
+      title: 'Null Caller Idea',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const ideas = await list('employee', null);
+    const idea = ideas.find((i) => i.title === 'Null Caller Idea');
+    expect(idea).toBeDefined();
+    expect(idea.isOwn).toBe(false);
+  });
+});
+
+describe('getById — isOwn field', () => {
+  it('sets isOwn=true for the submitter', async () => {
+    const { user } = await register('OwnById1', 'ownbyid1@test.com', 'password123');
+    const created = await create(user.id, {
+      title: 'Own ById Idea',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const result = await getById(created.id, 'employee', user.id);
+    expect(result.isOwn).toBe(true);
+  });
+
+  it('sets isOwn=false for a different user', async () => {
+    const { user: poster } = await register('OwnByIdPoster', 'ownbyidposter@test.com', 'password123');
+    const { user: viewer } = await register('OwnByIdViewer', 'ownbyidviewer@test.com', 'password123');
+    const created = await create(poster.id, {
+      title: 'NotOwn ById Idea',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const result = await getById(created.id, 'employee', viewer.id);
+    expect(result.isOwn).toBe(false);
+  });
+});
+
+describe('listBySubmitter — isOwn field', () => {
+  it('always sets isOwn=true since all results belong to the submitter', async () => {
+    const { user } = await register('OwnProfile1', 'ownprofile1@test.com', 'password123');
+    await create(user.id, {
+      title: 'Profile isOwn Idea',
+      description: 'Description long enough for test',
+      category: 'Technology',
+    });
+    const ideas = await listBySubmitter(user.id);
+    expect(ideas.length).toBeGreaterThan(0);
+    ideas.forEach((i) => expect(i.isOwn).toBe(true));
   });
 });

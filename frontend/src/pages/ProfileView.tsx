@@ -92,7 +92,26 @@ export default function ProfileView() {
                     >
                       {idea.title || <em className="text-white/30 font-normal">Untitled draft</em>}
                     </h3>
-                    <StatusBadge status={idea.status} />
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span
+                        style={{
+                          background: 'rgba(139,92,246,0.15)',
+                          border: '1px solid rgba(139,92,246,0.35)',
+                          color: '#a78bfa',
+                          borderRadius: '0.375rem',
+                          padding: '0.05rem 0.45rem',
+                          fontSize: '0.7rem',
+                          fontWeight: 600,
+                          letterSpacing: '0.02em',
+                          animation: 'enterFade 0.3s var(--spring-easing) both',
+                          willChange: 'transform',
+                          display: 'inline-block',
+                        }}
+                      >
+                        You
+                      </span>
+                      <StatusBadge status={idea.status} />
+                    </div>
                   </div>
                   {idea.description && (
                     <p
