@@ -107,3 +107,21 @@ export async function getMyIdeas(): Promise<{ ideas: Idea[] }> {
 export async function getIdeaStats(): Promise<{ stats: IdeaStats }> {
   return request<{ stats: IdeaStats }>('/ideas/stats');
 }
+
+export async function castVote(
+  ideaId: number,
+  direction: 'up' | 'down'
+): Promise<{ voteScore: number; userVote: 'up' | 'down' }> {
+  return request<{ voteScore: number; userVote: 'up' | 'down' }>(`/ideas/${ideaId}/vote`, {
+    method: 'POST',
+    body: JSON.stringify({ direction }),
+  });
+}
+
+export async function retractVote(
+  ideaId: number
+): Promise<{ voteScore: number; userVote: null }> {
+  return request<{ voteScore: number; userVote: null }>(`/ideas/${ideaId}/vote`, {
+    method: 'DELETE',
+  });
+}

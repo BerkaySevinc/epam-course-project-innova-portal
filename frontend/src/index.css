@@ -199,6 +199,31 @@
 /* File input button */
 [data-theme="light"] .file\:text-white::file-selector-button { color: #ffffff !important; }
 
+/* Vote buttons */
+.vote-btn {
+  transition: all 0.25s var(--spring-easing);
+}
+.vote-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  transform: scale(1.12);
+}
+
+/* Vote widget — light mode overrides */
+[data-theme="light"] .vote-btn {
+  border-color: rgba(0, 0, 0, 0.15) !important;
+  color: rgba(0, 0, 0, 0.4) !important;
+}
+[data-theme="light"] .vote-btn:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06) !important;
+  border-color: rgba(0, 0, 0, 0.25) !important;
+  color: rgba(0, 0, 0, 0.7) !important;
+}
+[data-theme="light"] .vote-score-neutral {
+  color: rgba(0, 0, 0, 0.45) !important;
+}
+
 
 #root {
   width: 100%;

@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import AmbientBackground from '../components/layout/AmbientBackground';
 import NavBar from '../components/layout/NavBar';
 import GlassCard from '../components/ui/GlassCard';
 import StatusBadge from '../components/ideas/StatusBadge';
 import EvaluationPanel from '../components/ideas/EvaluationPanel';
+import VoteWidget from '../components/ideas/VoteWidget';
+import VoteToast from '../components/ideas/VoteToast';
 import Skeleton from '../components/ui/Skeleton';
 import { useIdea } from '../hooks/useIdeas';
 import { useAuth } from '../hooks/useAuth';
@@ -14,6 +17,7 @@ export default function IdeaDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { idea, loading, error, refetch } = useIdea(Number(id));
   const { currentUser } = useAuth();
+  const [showToast, setShowToast] = useState(false);
 
   async function handleStatusChange(status: Idea['status'], comment?: string) {
     await api.updateIdeaStatus(Number(id), status, comment);
@@ -45,9 +49,21 @@ export default function IdeaDetailPage() {
         {idea && !loading && (
           <div style={{ animation: 'enterFade 0.35s var(--spring-easing) both' }}>
             <GlassCard>
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <h1 className="text-2xl font-bold text-white">{idea.title}</h1>
-                <StatusBadge status={idea.status} />
+              {/* Title row with vote widget */}
+              <div className="flex items-start gap-4 mb-4">
+                <VoteWidget
+                  ideaId={idea.id}
+                  voteScore={idea.voteScore}
+                  userVote={idea.userVote}
+                  isAuthenticated={!!currentUser}
+                  onToastRequest={() => setShowToast(true)}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-4">
+                    <h1 className="text-2xl font-bold text-white">{idea.title}</h1>
+                    <StatusBadge status={idea.status} />
+                  </div>
+                </div>
               </div>
 
               <div className="flex items-center gap-3 text-white/40 text-sm mb-6">
@@ -102,6 +118,7 @@ export default function IdeaDetailPage() {
           </div>
         )}
       </main>
+      {showToast && <VoteToast onDismiss={() => setShowToast(false)} />}
     </div>
   );
 }

@@ -264,3 +264,16 @@ Run the task generation workflow for the idea voting implementation plan.
 
 ---
 
+**[36]** /speckit-implement 
+
+Executed the full idea-voting feature implementation: created the `004-idea-voting.sql` migration and updated `schema.sql`; extended `ideaService.js` with `castVote()`, `retractVote()`, and vote-aware `list()`/`getById()` SQL queries; added `POST /:id/vote` and `DELETE /:id/vote` routes; extended TypeScript types, `api.ts` client, `VoteWidget.tsx` component (optimistic updates, score abbreviation, active states), `VoteToast.tsx` (glassmorphism toast for unauthenticated users), `IdeaCard.tsx` (Reddit-style left-column layout), and `IdeaDetailPage.tsx`; all 19 backend unit tests pass; skipped frontend unit tests, integration tests, and mutation tests as requested.
+
+---
+
+**[37]** /specify — New feature: anonymity (remove submitter names from idea cards and detail pages visible to everyone except admins). Created `specs/005-idea-anonymity/spec.md` with three user stories (regular users see no names, admins see names, submitters see a self-indicator on their own ideas), six functional requirements, five success criteria, and edge cases. Feature branch `005-idea-anonymity` created. Checklist: all items pass.
+
+---
+
+**[38]** Commit.
+
+---

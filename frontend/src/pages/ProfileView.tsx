@@ -123,7 +123,7 @@ export default function ProfileView() {
                 </div>
               );
             }
-            return <IdeaCard key={idea.id} idea={idea} index={i} />;
+            return <IdeaCard key={idea.id} idea={idea} index={i} showVote={false} />;
           })}
         </div>
       )}

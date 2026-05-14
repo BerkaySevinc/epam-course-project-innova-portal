@@ -20,6 +20,8 @@ export interface Idea {
   status: 'Draft' | 'Submitted' | 'Under Review' | 'Accepted' | 'Rejected';
   submittedAt: string | null;
   submitterName?: string;
+  voteScore: number;
+  userVote: 'up' | 'down' | null;
 }
 
 export interface IdeaDetail extends Idea {
