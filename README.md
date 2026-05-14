@@ -165,3 +165,12 @@ Run the task generation workflow for the Innova core features implementation pla
 **[15]** Commit.
 
 ---
+
+**[16]** /speckit-specify
+
+Add a new feature to the existing project: a pill switcher section on the left side of the home page with three different destinations. The first is the current home (existing idea list). The second is a personal profile view showing the user's name, email, and other account details, along with only the ideas submitted by that user. The third is a "Review" section visible only to admins, where the admin can view all ideas or filter them by status, and also see the count per status (e.g., how many ideas are in "Submitted" state).
+
+---
+**[18]** Commit.
+
+---

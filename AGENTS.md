@@ -21,3 +21,12 @@ Separate each entry with a horizontal rule (`---`). Format:
 ```
 
 This log is cumulative — except for management operations (add, delete, replace), never overwrite or delete previous entries; only append to the bottom or insert with correct renumbering.
+
+## Commit Workflow
+
+Whenever the user requests a commit, follow this process:
+
+1. **Propose** a concise, conventional commit message (e.g., `feat: ...`, `fix: ...`, `refactor: ...`) and ask the user for approval.
+2. **Wait** for explicit confirmation before running any git commands.
+3. Once approved, run `git add .` and `git commit -m "<approved message>"`.
+4. Append `**[N]** Commit.` as the next numbered entry in `README.md`, then include it in the same commit.
