@@ -133,3 +133,13 @@ Admin can accept or reject an idea with comments
 **[8]** /speckit-clarify
 
 ---
+
+**[9]** Commit.
+
+---
+
+**[10]** /speckit-plan
+
+Run the implementation planning workflow for the Innova core features specification.
+
+---
