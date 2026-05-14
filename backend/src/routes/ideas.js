@@ -8,6 +8,24 @@ const router = Router();
 
 router.use(authMiddleware);
 
+router.get('/mine', async (req, res, next) => {
+  try {
+    const ideas = await ideaService.listBySubmitter(req.user.sub);
+    res.json({ ideas });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/stats', requireAdmin, async (req, res, next) => {
+  try {
+    const stats = await ideaService.getStats();
+    res.json({ stats });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/', async (req, res, next) => {
   try {
     const ideas = await ideaService.list(req.user.role);

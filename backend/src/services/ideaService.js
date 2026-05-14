@@ -105,3 +105,27 @@ export async function updateStatus(ideaId, evaluatorId, newStatus, comment) {
   db.prepare('UPDATE ideas SET status = ? WHERE id = ?').run(newStatus, ideaId);
   return getById(ideaId, 'admin');
 }
+
+export async function listBySubmitter(submitterId) {
+  const rows = db
+    .prepare(
+      `SELECT id, title, category, status, submitted_at
+       FROM ideas
+       WHERE submitter_id = ?
+       ORDER BY submitted_at DESC`
+    )
+    .all(submitterId);
+  return rows.map((r) => mapRow(r, 'employee'));
+}
+
+export async function getStats() {
+  const rows = db
+    .prepare(`SELECT status, COUNT(*) AS count FROM ideas GROUP BY status`)
+    .all();
+
+  const zero = { Submitted: 0, 'Under Review': 0, Accepted: 0, Rejected: 0 };
+  for (const row of rows) {
+    zero[row.status] = row.count;
+  }
+  return zero;
+}

@@ -5,7 +5,7 @@ process.env.DB_PATH = ':memory:';
 process.env.UPLOAD_DIR = '/tmp/test-uploads';
 
 let register;
-let create, list, getById;
+let create, list, getById, listBySubmitter, getStats;
 
 beforeAll(async () => {
   const auth = await import('../../src/services/authService.js');
@@ -14,6 +14,8 @@ beforeAll(async () => {
   create = ideas.create;
   list = ideas.list;
   getById = ideas.getById;
+  listBySubmitter = ideas.listBySubmitter;
+  getStats = ideas.getStats;
 });
 
 describe('create', () => {
@@ -54,5 +56,42 @@ describe('getById', () => {
   it('returns null for non-existent idea', async () => {
     const result = await getById(99999, 'employee');
     expect(result).toBeNull();
+  });
+});
+
+describe('listBySubmitter', () => {
+  it('returns only ideas belonging to the given submitter', async () => {
+    const { user: alice } = await register('Alice', 'alice@test.com', 'password123');
+    const { user: bob } = await register('Bob', 'bob@test.com', 'password123');
+    await create(alice.id, { title: 'Alice Idea', description: 'Long enough description here', category: 'Technology' });
+    await create(bob.id, { title: 'Bob Idea', description: 'Long enough description here', category: 'Process' });
+
+    const aliceIdeas = await listBySubmitter(alice.id);
+    expect(aliceIdeas.every((i) => i.title === 'Alice Idea')).toBe(true);
+    expect(aliceIdeas.some((i) => i.title === 'Bob Idea')).toBe(false);
+  });
+
+  it('returns empty array when submitter has no ideas', async () => {
+    const { user: carol } = await register('Carol', 'carol@test.com', 'password123');
+    const result = await listBySubmitter(carol.id);
+    expect(result).toEqual([]);
+  });
+});
+
+describe('getStats', () => {
+  it('returns an object with all four status keys', async () => {
+    const stats = await getStats();
+    expect(stats).toHaveProperty('Submitted');
+    expect(stats).toHaveProperty('Under Review');
+    expect(stats).toHaveProperty('Accepted');
+    expect(stats).toHaveProperty('Rejected');
+  });
+
+  it('all counts are non-negative integers', async () => {
+    const stats = await getStats();
+    for (const count of Object.values(stats)) {
+      expect(count).toBeGreaterThanOrEqual(0);
+      expect(Number.isInteger(count)).toBe(true);
+    }
   });
 });
