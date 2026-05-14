@@ -113,3 +113,19 @@ Add mutation testing tool for my language.
 **[6]** Commit.
 
 ---
+
+**[7]** /speckit-specify
+
+Build Innova — an internal web application for EPAM where every employee can submit an innovation idea and specially selected jury members evaluate its feasibility. If something is not clear, do not make any assumptions, just ask me.
+
+Core Features:
+
+Register, login, and logout
+Role distinction between submitter and admin
+Idea submission form with title, description, and category fields
+Single file attachment on idea submission
+Idea listing view
+Status tracking for submitted ideas: submitted → under review → accepted/rejected
+Admin can accept or reject an idea with comments
+
+---
