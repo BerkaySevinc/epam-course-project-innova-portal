@@ -3,11 +3,11 @@
 <!-- SPECKIT START -->
 ## Active Implementation Plan
 
-The current feature plan is at [specs/002-nav-pill-views/plan.md](specs/002-nav-pill-views/plan.md).
+The current feature plan is at [specs/003-enhanced-idea-form/plan.md](specs/003-enhanced-idea-form/plan.md).
 
 Key design artifacts for this feature:
-- [Research decisions](specs/002-nav-pill-views/research.md)
-- [Data model](specs/002-nav-pill-views/data-model.md)
-- [API contracts](specs/002-nav-pill-views/contracts/api.md)
-- [Quickstart guide](specs/002-nav-pill-views/quickstart.md)
+- [Research decisions](specs/003-enhanced-idea-form/research.md)
+- [Data model](specs/003-enhanced-idea-form/data-model.md)
+- [API contracts](specs/003-enhanced-idea-form/contracts/api.md)
+- [Quickstart guide](specs/003-enhanced-idea-form/quickstart.md)
 <!-- SPECKIT END -->

@@ -62,12 +62,12 @@ export default function PillNav({ active, onChange, isAdmin }: PillNavProps) {
             aria-current={isActive ? 'page' : undefined}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0"
             style={{
-              background: isActive ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.05)',
-              border: `1px solid ${isActive ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.1)'}`,
+              background: isActive ? 'var(--pill-active-bg)' : 'var(--pill-bg)',
+              border: `1px solid ${isActive ? 'var(--pill-active-border)' : 'var(--pill-border)'}`,
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
-              color: isActive ? '#fff' : 'rgba(255,255,255,0.55)',
-              boxShadow: isActive ? '0 2px 12px rgba(0,0,0,0.18)' : 'none',
+              color: isActive ? 'var(--pill-active-color)' : 'var(--pill-color)',
+              boxShadow: isActive ? '0 2px 12px rgba(0,0,0,0.12)' : 'none',
               transition: 'background 0.25s var(--spring-easing), border-color 0.25s var(--spring-easing), color 0.2s ease, box-shadow 0.25s ease',
               willChange: 'transform',
             }}

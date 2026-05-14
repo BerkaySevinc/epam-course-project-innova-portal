@@ -26,6 +26,35 @@ export default function ReviewView() {
 
   return (
     <div style={{ animation: 'enterFade 0.35s var(--spring-easing) both', opacity: 0 }}>
+
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+        {/* Total */}
+        <div
+          className="rounded-xl p-4 border border-white/10"
+          style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
+        >
+          <span className="text-xs font-semibold tracking-widest text-white/40 uppercase">Total</span>
+          <div className="mt-2 text-3xl font-bold text-white">
+            {statsLoading ? <span className="text-white/30">—</span> : ideas.length}
+          </div>
+        </div>
+
+        {/* Per-status cards */}
+        {(['Submitted', 'Under Review', 'Accepted', 'Rejected'] as Idea['status'][]).map((s) => (
+          <div
+            key={s}
+            className="rounded-xl p-4 border border-white/10"
+            style={{ background: 'var(--glass-bg)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
+          >
+            <StatusBadge status={s} />
+            <div className="mt-2 text-3xl font-bold text-white">
+              {statsLoading ? <span className="text-white/30">—</span> : (stats?.[s] ?? 0)}
+            </div>
+          </div>
+        ))}
+      </div>
+
       {/* Status filter tabs */}
       <div className="flex flex-wrap gap-2 mb-5">
         {STATUS_FILTERS.map((s) => {

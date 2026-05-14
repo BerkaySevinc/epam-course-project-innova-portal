@@ -25,6 +25,13 @@
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.12);
 
+  --pill-active-bg: rgba(0,0,0,0.1);
+  --pill-active-border: rgba(0,0,0,0.22);
+  --pill-active-color: #0f0f0f;
+  --pill-bg: rgba(0,0,0,0.04);
+  --pill-border: rgba(0,0,0,0.1);
+  --pill-color: rgba(15,15,15,0.55);
+
   --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
@@ -45,6 +52,13 @@
 }
 
 [data-theme="dark"] {
+  --pill-active-bg: rgba(255,255,255,0.18);
+  --pill-active-border: rgba(255,255,255,0.35);
+  --pill-active-color: #fff;
+  --pill-bg: rgba(255,255,255,0.05);
+  --pill-border: rgba(255,255,255,0.1);
+  --pill-color: rgba(255,255,255,0.55);
+
   --text: #f0f0f0;
   --text-h: #f0f0f0;
   --bg: #0a0a0b;

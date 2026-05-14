@@ -193,7 +193,7 @@ Run the implementation planning workflow for the navigation pill switcher views 
 
 **[22]** /speckit-tasks
 
-Run the task generation workflow for the navigation pill switcher views implementation plan. Minimal tests requested — include only critical backend service function tests and a role-based pill visibility test.
+Run the task generation workflow for the navigation pill switcher views implementation plan.
 
 ---
 
@@ -204,5 +204,23 @@ Implement the navigation pill switcher views feature (002-nav-pill-views). All 1
 ---
 
 **[24]** Commit.
+
+---
+
+**[25]** /speckit-specify
+
+Add a new feature to the existing project: better submit idea forms, including multi-media support (multiple file attachments per idea — images and documents only, no video or audio) and draft management (save as draft, resume editing, submit from draft, auto-save).
+
+---
+
+**[26]** /speckit-plan
+
+Run the implementation planning workflow for the enhanced idea submission form specification.
+
+---
+
+**[27]** /speckit-tasks
+
+Run the task generation workflow for the enhanced idea submission form implementation plan. Tests minimized per request — only two critical backend service unit test tasks (T009, T015) are included to satisfy the constitution's test-first requirement at minimum.
 
 ---
