@@ -221,6 +221,10 @@ Run the implementation planning workflow for the enhanced idea submission form s
 
 **[27]** /speckit-tasks
 
-Run the task generation workflow for the enhanced idea submission form implementation plan. Tests minimized per request — only two critical backend service unit test tasks (T009, T015) are included to satisfy the constitution's test-first requirement at minimum.
+Run the task generation workflow for the enhanced idea submission form implementation plan.
+
+---
+
+**[28]** Commit.
 
 ---
