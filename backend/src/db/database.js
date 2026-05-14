@@ -10,7 +10,7 @@ const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads
 
 const db = new Database(DB_PATH);
 
-db.pragma('journal_mode = WAL');
+db.pragma('journal_mode = DELETE');
 db.pragma('foreign_keys = ON');
 
 // Apply base schema (idempotent — CREATE TABLE IF NOT EXISTS)

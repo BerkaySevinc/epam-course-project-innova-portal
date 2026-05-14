@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import corsMiddleware from './middleware/cors.js';
 import authRouter from './routes/auth.js';
 import ideasRouter from './routes/ideas.js';
-import { UPLOAD_DIR } from './db/database.js';
+import db, { UPLOAD_DIR } from './db/database.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3001;
@@ -34,5 +34,12 @@ app.listen(PORT, () => {
   // eslint-disable-next-line no-console
   console.log(`Innova backend listening on port ${PORT}`);
 });
+
+function shutdown() {
+  db.close();
+  process.exit(0);
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 export default app;

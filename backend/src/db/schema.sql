@@ -39,3 +39,12 @@ CREATE TABLE IF NOT EXISTS evaluations (
   comment      TEXT     NOT NULL,
   evaluated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS idea_votes (
+  id         INTEGER  PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  idea_id    INTEGER  NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
+  direction  TEXT     NOT NULL CHECK (direction IN ('up', 'down')),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (user_id, idea_id)
+);

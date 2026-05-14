@@ -28,7 +28,7 @@ router.get('/stats', requireAdmin, async (req, res, next) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    const ideas = await ideaService.list(req.user.role);
+    const ideas = await ideaService.list(req.user.role, req.user.sub);
     res.json({ ideas });
   } catch (err) {
     next(err);
@@ -134,6 +134,30 @@ router.patch('/:id/status', requireAdmin, async (req, res, next) => {
     if (!status) return res.status(400).json({ error: 'Status is required' });
     const idea = await ideaService.updateStatus(Number(req.params.id), req.user.sub, status, comment);
     res.json({ idea });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+});
+
+router.post('/:id/vote', async (req, res, next) => {
+  try {
+    const { direction } = req.body;
+    if (direction !== 'up' && direction !== 'down') {
+      return res.status(400).json({ error: "direction must be 'up' or 'down'" });
+    }
+    const result = await ideaService.castVote(req.user.sub, Number(req.params.id), direction);
+    res.json(result);
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+});
+
+router.delete('/:id/vote', async (req, res, next) => {
+  try {
+    const result = await ideaService.retractVote(req.user.sub, Number(req.params.id));
+    res.json(result);
   } catch (err) {
     if (err.status) return res.status(err.status).json({ error: err.message });
     next(err);

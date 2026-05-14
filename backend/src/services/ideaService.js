@@ -37,6 +37,8 @@ function mapRow(row, callerRole, attachmentRows = []) {
     category: row.category,
     status: row.status,
     submittedAt: row.submitted_at ?? null,
+    voteScore: row.vote_score ?? 0,
+    userVote: row.user_vote ?? null,
   };
   if (callerRole === 'admin' && row.submitter_name !== undefined) {
     idea.submitterName = row.submitter_name;
@@ -162,31 +164,42 @@ export async function removeAttachment(attachmentId, callerId) {
   try { fs.unlinkSync(attachment.file_path); } catch (_) { /* ignore */ }
 }
 
-export async function list(callerRole) {
+export async function list(callerRole, callerId = null) {
   const nameCol = callerRole === 'admin' ? ', u.name AS submitter_name' : '';
+  const userId = callerId ?? -1;
   const rows = db
     .prepare(
-      `SELECT i.*${nameCol} FROM ideas i
+      `SELECT i.*${nameCol},
+        COALESCE(SUM(CASE WHEN v.direction = 'up' THEN 1 WHEN v.direction = 'down' THEN -1 ELSE 0 END), 0) AS vote_score,
+        MAX(CASE WHEN v.user_id = ? THEN v.direction ELSE NULL END) AS user_vote
+       FROM ideas i
        LEFT JOIN users u ON i.submitter_id = u.id
+       LEFT JOIN idea_votes v ON v.idea_id = i.id
        WHERE i.status != 'Draft'
+       GROUP BY i.id
        ORDER BY i.submitted_at DESC`
     )
-    .all();
+    .all(userId);
   const attMap = fetchAttachments(rows.map((r) => r.id));
   return rows.map((r) => mapRow(r, callerRole, attMap[r.id] ?? []));
 }
 
 export async function getById(id, callerRole, callerId) {
   const nameCol = callerRole === 'admin' ? ', u.name AS submitter_name' : '';
+  const userId = callerId ?? -1;
   const row = db
     .prepare(
-      `SELECT i.*${nameCol}, e.comment AS admin_comment, e.evaluated_at
+      `SELECT i.*${nameCol}, e.comment AS admin_comment, e.evaluated_at,
+        COALESCE(SUM(CASE WHEN v.direction = 'up' THEN 1 WHEN v.direction = 'down' THEN -1 ELSE 0 END), 0) AS vote_score,
+        MAX(CASE WHEN v.user_id = ? THEN v.direction ELSE NULL END) AS user_vote
        FROM ideas i
        LEFT JOIN users u ON i.submitter_id = u.id
        LEFT JOIN evaluations e ON e.idea_id = i.id
-       WHERE i.id = ?`
+       LEFT JOIN idea_votes v ON v.idea_id = i.id
+       WHERE i.id = ?
+       GROUP BY i.id`
     )
-    .get(id);
+    .get(userId, id);
   if (!row) return null;
   if (row.status === 'Draft' && row.submitter_id !== callerId) return null;
   const attMap = fetchAttachments([id]);
@@ -231,4 +244,32 @@ export async function getStats() {
     if (r.status in stats) stats[r.status] = r.cnt;
   }
   return stats;
+}
+
+function getVoteAggregate(ideaId, userId) {
+  const userId_ = userId ?? -1;
+  return db
+    .prepare(
+      `SELECT
+        COALESCE(SUM(CASE WHEN direction = 'up' THEN 1 WHEN direction = 'down' THEN -1 ELSE 0 END), 0) AS vote_score,
+        MAX(CASE WHEN user_id = ? THEN direction ELSE NULL END) AS user_vote
+       FROM idea_votes WHERE idea_id = ?`
+    )
+    .get(userId_, ideaId);
+}
+
+export async function castVote(userId, ideaId, direction) {
+  const idea = db.prepare('SELECT id FROM ideas WHERE id = ?').get(ideaId);
+  if (!idea) throw makeError('Idea not found', 404);
+  db.prepare(
+    'INSERT OR REPLACE INTO idea_votes (user_id, idea_id, direction) VALUES (?, ?, ?)'
+  ).run(userId, ideaId, direction);
+  const agg = getVoteAggregate(ideaId, userId);
+  return { voteScore: agg.vote_score, userVote: agg.user_vote };
+}
+
+export async function retractVote(userId, ideaId) {
+  db.prepare('DELETE FROM idea_votes WHERE user_id = ? AND idea_id = ?').run(userId, ideaId);
+  const agg = getVoteAggregate(ideaId, userId);
+  return { voteScore: agg.vote_score, userVote: null };
 }
