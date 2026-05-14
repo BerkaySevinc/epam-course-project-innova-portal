@@ -73,19 +73,21 @@ An admin user can access a "Review" view (third pill) that is hidden from regula
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST display a pill-style navigation component on the left side of the main page for all authenticated users.
+- **FR-001**: The system MUST display a pill-style navigation component for all authenticated users. On desktop viewports (≥768px) it is positioned vertically on the left side of the main content area; on mobile viewports (<768px) it reflows to a horizontal strip at the top of the content area.
 - **FR-002**: The pill switcher MUST contain a "Home" pill that renders the existing global idea listing.
 - **FR-003**: The pill switcher MUST contain a "Profile" pill that renders the current user's profile information and their submitted ideas only.
 - **FR-004**: The "Profile" view MUST display the user's name and email address.
 - **FR-005**: The "Profile" view MUST list only the ideas submitted by the currently logged-in user, including at minimum the idea title and status.
 - **FR-006**: The "Profile" view MUST display an empty-state message when the user has no submitted ideas.
 - **FR-007**: The pill switcher MUST contain a "Review" pill that is visible exclusively to admin users.
-- **FR-008**: The "Review" view MUST display all ideas across all users by default.
+- **FR-008**: The "Review" view MUST display all ideas across all users by default. The view is read-only; no accept/reject actions are available within it.
+- **FR-008a**: To evaluate (accept or reject) an idea, the admin navigates to the existing idea detail page from within the Review view.
 - **FR-009**: The "Review" view MUST allow filtering ideas by status (e.g., Submitted, Under Review, Accepted, Rejected).
 - **FR-010**: Each status filter option in the "Review" view MUST display a count badge showing how many ideas carry that status.
 - **FR-011**: Switching between pills MUST update the content area without a full page reload.
 - **FR-012**: The currently active pill MUST be visually distinguished from inactive pills.
 - **FR-013**: Non-admin users MUST NOT see or access the "Review" pill or its content.
+- **FR-014**: Any backend data endpoint that serves Review view content (all-user idea listing with status counts) MUST enforce admin role authorization and MUST reject requests from non-admin users with an authorization error.
 
 ### Key Entities
 
@@ -104,6 +106,14 @@ An admin user can access a "Review" view (third pill) that is hidden from regula
 - **SC-004**: Status count badges in the Review view are accurate at the time the view is loaded.
 - **SC-005**: The pill switcher is usable and correctly laid out on all viewport sizes ≥ 320px wide.
 
+## Clarifications
+
+### Session 2026-05-15
+
+- Q: Can admins accept or reject ideas directly from the Review view, or is evaluation only available on the idea detail page? → A: Review view is read-only; accept/reject is performed exclusively on the idea detail page.
+- Q: Should backend API endpoints serving Review view data enforce admin-only access, or is frontend-only hiding sufficient? → A: Backend API endpoints must enforce admin role; non-admin requests must be rejected with an authorization error.
+- Q: On small/mobile viewports, should the pill switcher remain on the left or reflow to a different position? → A: On desktop viewports the pill switcher is displayed vertically on the left side; on mobile viewports it reflows to a horizontal strip at the top of the content area.
+
 ## Assumptions
 
 - The existing authentication and role system (user vs. admin) is reused without modification.
@@ -111,4 +121,4 @@ An admin user can access a "Review" view (third pill) that is hidden from regula
 - The Profile view displays read-only user information; editing profile details is out of scope for this feature.
 - Status count badges reflect data at the time the Review view is loaded; real-time updates (live counts) are out of scope.
 - The pill switcher replaces any existing top-level routing for these views — URL changes per view are not required but are acceptable if already supported by the router.
-- The layout positions the pill switcher on the left side of the content area, consistent with the existing glassmorphism UI style.
+- The layout positions the pill switcher on the left side of the content area on desktop and at the top on mobile, consistent with the existing glassmorphism UI style.

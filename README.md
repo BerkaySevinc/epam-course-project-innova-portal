@@ -174,3 +174,19 @@ Add a new feature to the existing project: a pill switcher section on the left s
 **[18]** Commit.
 
 ---
+
+**[19]** /speckit-clarify
+
+Ran the clarification workflow for the navigation pill switcher views feature. Three questions were asked and answered: (1) The Review view is read-only — accept/reject actions are only available on the idea detail page. (2) Backend API endpoints serving Review view data must enforce admin-only authorization server-side; non-admin requests must be rejected. (3) On desktop viewports the pill switcher is displayed vertically on the left side; on mobile viewports it reflows to a horizontal strip at the top.
+
+---
+
+**[20]** /speckit-plan
+
+Run the implementation planning workflow for the navigation pill switcher views specification.
+
+---
+
+**[21]** Commit.
+
+---

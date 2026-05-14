@@ -3,8 +3,11 @@
 <!-- SPECKIT START -->
 ## Active Implementation Plan
 
-The current feature spec is at [specs/002-nav-pill-views/spec.md](specs/002-nav-pill-views/spec.md).
+The current feature plan is at [specs/002-nav-pill-views/plan.md](specs/002-nav-pill-views/plan.md).
 
 Key design artifacts for this feature:
-- [Requirements checklist](specs/002-nav-pill-views/checklists/requirements.md)
+- [Research decisions](specs/002-nav-pill-views/research.md)
+- [Data model](specs/002-nav-pill-views/data-model.md)
+- [API contracts](specs/002-nav-pill-views/contracts/api.md)
+- [Quickstart guide](specs/002-nav-pill-views/quickstart.md)
 <!-- SPECKIT END -->
