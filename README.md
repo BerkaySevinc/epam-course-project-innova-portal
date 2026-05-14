@@ -143,3 +143,17 @@ Admin can accept or reject an idea with comments
 Run the implementation planning workflow for the Innova core features specification.
 
 ---
+
+**[11]** Commit.
+
+---
+
+**[12]** /speckit-tasks
+
+Run the task generation workflow for the Innova core features implementation plan.
+
+---
+
+**[13]** Commit.
+
+---
