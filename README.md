@@ -1,7 +1,115 @@
-# Prompt Log
+# Innova — Step Log
 
-**[1]** Update the AGENTS.md file to include the following rule: The README.md file acts as a running log of every prompt the user submits during this project. After each user message, append it to the end of README.md as a numbered entry — entries are ordered oldest to newest, new entries always go to the bottom. Each entry must be translated into English if not already in English, and rewritten with corrected grammar, spelling, and phrasing — maintaining the original intent but using clear, professional language. Do not summarize or shorten the prompt; preserve the full meaning. If the user explicitly states that a prompt should not be logged, skip that entry entirely. Separate each entry with a horizontal rule (---). Format: **[N]** corrected, English version of the prompt. This log is cumulative — never overwrite or reorder previous entries, only append to the bottom. Include this prompt in the log as well.
+> This log is intended for project inspectors. It provides a complete, chronological record of every step taken throughout the project.
+
 ---
 
-**[2]** Create a CLAUDE.md file in the project root with the following content: "@AGENTS.md".
+**[1]** Create `AGENTS.md` with a rule that designates `README.md` as a cumulative step log. The rule specifies: appending a numbered, English-language entry after each user message; correcting grammar, spelling, and phrasing while preserving full intent; and supporting management operations (add, delete, replace) on existing entries without logging the management messages themselves.
+
+---
+
+**[2]** Create a `CLAUDE.md` file in the project root containing a single line: `@AGENTS.md`, which instructs Claude Code to import the agent rules defined in `AGENTS.md`.
+
+---
+
+**[3]** Add a short description below the README heading clarifying that this log is intended for project inspectors.
+
+---
+
+**[4]** Initialized Spec Kit in the project using the `specify init --here` command.
+
+---
+
+**[5]** /speckit-constitution
+
+The project is called Innova — an internal innovation portal for EPAM employees to submit ideas and for selected jury members to evaluate them.
+
+The project must use React + Vite for the frontend, Tailwind CSS for styling, Node.js + Express for the backend, SQLite as the database with better-sqlite3 as the driver, JWT + bcrypt for authentication, and Multer for local file uploads.
+
+- **Minimal Dependencies**: No unnecessary external libraries; every dependency must be justified. Prefer native browser APIs and CSS.
+- **Responsive Design**: Fully responsive across all viewports (≥320px mobile, ≥768px tablet, ≥1280px desktop).
+- **Distinctive UX**: Clean, intuitive interface that stands out. Simplicity must not mean generic.
+- **Fluid Motion**: Prefer animations over instant displays. Transitions and motion should feel natural and enhance the experience — icon swaps (e.g., sun/moon icons crossfading on dark/light mode toggle), dropdowns, modals, and all state changes should animate smoothly rather than appear instantly.
+- **Modern Aesthetic**: Coherent visual system — consistent typography, spacing, and color. Visual inconsistency is a defect.
+- **Glassmorphism UI**: Semi-transparent surfaces with backdrop blur and subtle borders.
+- **Animated Ambient Background**: Slow-moving, layered background elements (e.g., drifting gradient blobs) for visual depth.
+- **Smooth Theme Transitions**: If the project includes theming (e.g., dark/light mode), transitions between themes must be smooth via CSS.
+- **Blocking Theme Init**: If the project includes theming (e.g., dark/light mode), apply the saved/system theme via an inline script in `<head>` before CSS loads to prevent flash. Priority order: saved preference → system preference → dark mode as default.
+- **Animated Element Entrances**: Elements animate in naturally as they appear.
+- **No Rendering Snaps on Glass Elements**: Avoid visual snaps or flickers caused by compositing layer changes on glass elements.
+- **Spring Easing**: Spring-curved timing for natural, lively motion feel.
+- **Graceful Late Content**: Elements that depend on async data (API responses, JS-computed values) should be hidden by default and animate in once their content is ready — never snap into view. For content-heavy sections (e.g., card grids), use skeleton placeholders during loading and transition smoothly to real content. Surrounding elements should also adapt smoothly to layout changes — no abrupt jumps.
+- **Visual Symbols**: Use visual symbols (SVG icons, emojis, etc.) where they add meaning or visual interest. For SVG, prefer inline over `<img src="...svg">` or external files.
+- **Timer Resilience**: When using `setTimeout` or `setInterval`, handle browser throttling — background tabs, system sleep, screen lock, and mobile app switching. Use `visibilitychange` and `online` events to correct timer drift when the page regains focus.
+
+Test Principals:
+
+Section 1 - Testing Philosophy:
+- Test-Driven Development (TDD) approach
+- RED-GREEN-REFACTOR cycle
+- Write tests FIRST before implementation
+- Generate tests from specifications, not implementation
+
+Section 2 - Coverage Requirements:
+- Testing Pyramid distribution: ~70% unit, ~20% integration, ~10% E2E
+- Unit tests: services, utilities, business logic
+- Integration tests: API endpoints, database operations
+- E2E tests: critical user workflows only
+- Static analysis: [my type checker] strict + [my linter]
+- Coverage targets: 80% line, 75% branch, 75% mutation score
+
+Section 3 - Test Types & Organization:
+- Unit tests: tests/unit/**/*.test.[ext] (mirror src/ structure)
+- Integration tests: tests/integration/**/*.test.[ext] (group by feature)
+- E2E tests: tests/e2e/**/*.spec.[ext] (group by user journey)
+- One test file per source file (unit tests)
+
+Section 4 - Naming Conventions:
+- Test files: ComponentName.test.[ext] for unit/integration
+- E2E files: user-journey-name.spec.[ext]
+- Test suites: describe('ComponentName', ...)
+- Test cases: it('should do X when Y', ...)
+
+Section 5 - Test Anatomy:
+- Primary pattern: Arrange-Act-Assert (AAA)
+- Use beforeEach for test-specific setup (NOT beforeAll)
+- Each test must be independent (can run alone)
+- No shared global state
+
+Section 6 - Mocking & Test Data:
+- Mock: External services (email, payment, third-party APIs)
+- Stub: Time-dependent functions (Date.now(), timers)
+- Fake: In-memory database for unit tests
+- Use test fixtures for complex data
+- Extract helpers: createTestUser(), setupMockAPI()
+- Do NOT mock: code you own, simple utilities
+
+Section 7 - Quality Criteria (CRITICAL):
+What makes a good test:
+- Tests observable behavior (not implementation details)
+- Has meaningful assertions (not tautological: expect(x).toBe(x))
+- Tests one thing (single responsibility)
+- Is fast (<1s for unit, <5s for integration)
+- Is deterministic (same result every run)
+
+Quality gates:
+- Mutation score: 75% minimum (use Stryker/mutmut/Pitest)
+- No always-true assertions (tautological tests)
+- All expected values (oracles) validated by human
+- Coverage: 80% line, 75% branch
+
+Anti-patterns to avoid:
+- Testing private methods/internal state
+- Interdependent tests (test order matters)
+- Brittle tests (break on refactoring)
+- Flaky tests (intermittent failures)
+- Tests without assertions
+- Copy-pasted test logic (extract helpers)
+
+Add mutation testing tool for my language.
+
+---
+
+**[6]** Commit.
+
 ---
