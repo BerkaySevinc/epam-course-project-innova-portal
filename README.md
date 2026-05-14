@@ -277,3 +277,22 @@ Executed the full idea-voting feature implementation: created the `004-idea-voti
 **[38]** Commit.
 
 ---
+
+**[39]** /speckit-clarify
+
+---
+
+**[40]** /speckit-plan for feature 005-idea-anonymity. Generated research.md (6 decisions: server-side enforcement, isOwn server-computed, mapRow callerId param, listBySubmitter always-true isOwn, no DB migration, "You" badge inline). Generated data-model.md (no schema changes; mapRow signature + Idea.isOwn field). Generated contracts/api.md (GET /api/ideas and GET /api/ideas/:id response shape). Generated quickstart.md. Filled plan.md. Updated CLAUDE.md agent context.
+
+---
+
+**[41]** /speckit-tasks for feature 005-idea-anonymity. Generated specs/005-idea-anonymity/tasks.md with 15 tasks organized across 6 phases: Phase 2 (Foundational — 7 tasks covering isOwn/submitterName unit tests, Idea.isOwn type extension, and mapRow/list/getById/listBySubmitter updates), Phase 3 (US1 verification — names hidden for non-admin, no new code), Phase 4 (US2 verification — names visible for admin, no new code), Phase 5 (US3 — 4 tasks: IdeaCard/IdeaDetailPage/ProfileView "You" badge with failing test first), Phase 6 (Polish — styling audit and unauthenticated-request verification).
+
+---
+
+**[42]** Commit.
+
+---
+
+
+

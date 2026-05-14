@@ -8,6 +8,14 @@
 
 **Input**: User description: "anonymity (remove names from cards visible to everyone or admins)"
 
+## Clarifications
+
+### Session 2026-05-15
+
+- Q: On the Profile page, should the submitter's name appear (personal space) or remain hidden? → A: Profile page shows "You" self-indicator instead of the name (consistent anonymity, no raw name exposed).
+- Q: Should the self-indicator ("You") appear on the idea detail page as well as the list? → A: Yes, the self-indicator is shown on the detail page too.
+- Q: How should the frontend determine ownership for the self-indicator — server-side flag or client-side comparison? → A: Backend returns `isOwn: boolean` on every idea response; frontend relies solely on this field.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Submitter Names Hidden from Regular Users (Priority: P1)
@@ -48,12 +56,13 @@ A user who submitted an idea can see a subtle indicator on their own submissions
 
 **Why this priority**: Quality-of-life improvement; the core anonymity feature (US1, US2) works without this. Can be omitted in the first release.
 
-**Independent Test**: Log in as a regular user who has submitted ideas, navigate to the idea list, and verify that their own ideas show a "You" or similar self-indicator while other ideas show nothing.
+**Independent Test**: Log in as a regular user who has submitted ideas, navigate to the idea list, and verify that their own ideas show a "You" or similar self-indicator while other ideas show nothing. Then open the detail page of their own idea and verify the indicator also appears there.
 
 **Acceptance Scenarios**:
 
 1. **Given** a user is logged in and has submitted ideas, **When** they view the idea list, **Then** their own idea cards show a self-indicator (e.g., "You").
-2. **Given** a user is viewing another user's idea, **When** they look at the card, **Then** no name or indicator is shown.
+2. **Given** a user opens the detail page of their own idea, **When** they view the page, **Then** a self-indicator (e.g., "You") is visible near the author area.
+3. **Given** a user is viewing another user's idea, **When** they look at the card or detail page, **Then** no name or indicator is shown.
 
 ---
 
@@ -67,18 +76,20 @@ A user who submitted an idea can see a subtle indicator on their own submissions
 
 ### Functional Requirements
 
-- **FR-001**: The system MUST hide the submitter's name from regular (non-admin) users on all idea surfaces: idea list cards and idea detail page.
+- **FR-001**: The system MUST hide the submitter's name from regular (non-admin) users on all idea surfaces: idea list cards, idea detail page, and the Profile page.
 - **FR-002**: The system MUST display the submitter's name to admin users on all idea surfaces.
 - **FR-003**: The system MUST NOT expose the submitter's identity to regular users through any indirect means (e.g., no email, avatar, user ID, or profile link).
 - **FR-004**: The system MUST apply anonymity rules regardless of when the idea was submitted (existing and future ideas alike).
-- **FR-005**: The system SHOULD display a self-indicator (e.g., "You") on the submitting user's own idea cards when they are logged in, without revealing their name to others.
+- **FR-005**: The system SHOULD display a self-indicator (e.g., "You") on the submitting user's own idea cards, idea detail page, and Profile page when they are logged in, without revealing their name to others.
 - **FR-006**: Anonymity visibility rules MUST be enforced on the server side — the submitter's name must not be included in API responses sent to non-admin users.
+- **FR-007**: Every idea API response MUST include an `isOwn` boolean field that is `true` when the requesting authenticated user is the submitter, and `false` otherwise. This field MUST NOT be used to infer the submitter's identity.
 
 ### Key Entities
 
 - **Idea**: Existing entity. The `submitterName` field on the idea response is conditionally included based on the requesting user's role.
 - **User**: Existing entity. The `role` field (admin vs. regular) determines visibility of submitter identity.
 - **Self-indicator**: A derived display flag returned to authenticated users indicating whether the idea belongs to them, without revealing the actual name.
+- **isOwn flag**: A boolean field (`isOwn`) included in every idea API response. Set to `true` when the requesting user is the submitter of that idea; `false` otherwise. Never exposes the submitter's identity to other users.
 
 ## Success Criteria *(mandatory)*
 
@@ -87,7 +98,7 @@ A user who submitted an idea can see a subtle indicator on their own submissions
 - **SC-001**: A regular user browsing the idea list sees zero submitter names across all visible ideas.
 - **SC-002**: An admin user browsing the idea list sees the submitter name on every idea that has one.
 - **SC-003**: The server-side API response for regular users contains no `submitterName` field (or returns it as `null`/absent) on any idea.
-- **SC-004**: A logged-in user who submitted an idea sees a self-indicator on their own cards; the same card shows no indicator to other users.
+- **SC-004**: A logged-in user who submitted an idea sees a self-indicator on their own cards, on the detail page, and on the Profile page; the same surfaces show no indicator to other users.
 - **SC-005**: Anonymity applies to all existing ideas in the database — no historical data leaks after the feature is deployed.
 
 ## Assumptions
