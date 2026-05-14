@@ -24,9 +24,9 @@
 
 **Purpose**: Schema and type foundation that every story depends on.
 
-- [ ] T001 Update `backend/src/db/schema.sql` — extend `ideas.status` CHECK to include `'Draft'`; make `submitted_at` nullable; add `idea_attachments` table with `ON DELETE CASCADE`
-- [ ] T002 Update `backend/src/db/seed.js` — align seed data with new schema (nullable `submitted_at`, new default status)
-- [ ] T003 [P] Extend `frontend/src/types/index.ts` — add `'Draft'` to `Idea.status` union; make `submittedAt` nullable; add `Attachment` interface (`id`, `originalName`, `size`, `mimeType`, `url`); add `attachments: Attachment[]` to `IdeaDetail`
+- [x] T001 Update `backend/src/db/schema.sql` — extend `ideas.status` CHECK to include `'Draft'`; make `submitted_at` nullable; add `idea_attachments` table with `ON DELETE CASCADE`
+- [x] T002 Update `backend/src/db/seed.js` — align seed data with new schema (nullable `submitted_at`, new default status)
+- [x] T003 [P] Extend `frontend/src/types/index.ts` — add `'Draft'` to `Idea.status` union; make `submittedAt` nullable; add `Attachment` interface (`id`, `originalName`, `size`, `mimeType`, `url`); add `attachments: Attachment[]` to `IdeaDetail`
 
 ---
 
@@ -36,11 +36,11 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T004 Update `backend/src/middleware/upload.js` — add `image/webp` to `ALLOWED_MIME_TYPES`; export `uploadArray` as `multer.array('files', 5)` alongside existing `upload.single`
-- [ ] T005 Update `backend/src/services/ideaService.js` `mapRow()` — LEFT JOIN `idea_attachments` in all queries that call `mapRow`; populate `attachments[]` array on returned idea objects
-- [ ] T006 Update `backend/src/services/ideaService.js` `list()` — add `WHERE i.status != 'Draft'` filter so drafts are never returned in the global listing
-- [ ] T007 Update `backend/src/services/ideaService.js` `listBySubmitter()` — return caller's own drafts (no status filter); they are already scoped to `submitter_id`
-- [ ] T008 Update `backend/src/services/ideaService.js` `getById()` — accept `callerId` param; for a Draft idea, return `null` (→ 404) unless `callerId === row.submitter_id`
+- [x] T004 Update `backend/src/middleware/upload.js` — add `image/webp` to `ALLOWED_MIME_TYPES`; export `uploadArray` as `multer.array('files', 5)` alongside existing `upload.single`
+- [x] T005 Update `backend/src/services/ideaService.js` `mapRow()` — LEFT JOIN `idea_attachments` in all queries that call `mapRow`; populate `attachments[]` array on returned idea objects
+- [x] T006 Update `backend/src/services/ideaService.js` `list()` — add `WHERE i.status != 'Draft'` filter so drafts are never returned in the global listing
+- [x] T007 Update `backend/src/services/ideaService.js` `listBySubmitter()` — return caller's own drafts (no status filter); they are already scoped to `submitter_id`
+- [x] T008 Update `backend/src/services/ideaService.js` `getById()` — accept `callerId` param; for a Draft idea, return `null` (→ 404) unless `callerId === row.submitter_id`
 
 **Checkpoint**: Foundation ready — all user story branches can now be opened in parallel.
 
@@ -56,15 +56,15 @@
 
 > **Write this test FIRST — it MUST fail before T010 is implemented.**
 
-- [ ] T009 [P] [US1] Add unit tests for multi-file `create()` to `backend/tests/unit/ideaService.test.js` — assert rows inserted into `idea_attachments`, max-5 enforcement, and returned `attachments[]`
+- [~] T009 [P] [US1] Add unit tests for multi-file `create()` to `backend/tests/unit/ideaService.test.js` — assert rows inserted into `idea_attachments`, max-5 enforcement, and returned `attachments[]`
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Update `backend/src/services/ideaService.js` `create()` — accept `files[]` array; insert each into `idea_attachments`; enforce max-5 limit; allow `status: 'Draft'` with relaxed field validation; stop writing to legacy `file_path`/`file_original_name` columns
-- [ ] T011 [US1] Update `backend/src/routes/ideas.js` `POST /api/ideas` — switch from `upload.single` to `uploadArray`; pass `req.files` to `ideaService.create()`; handle `LIMIT_FILE_SIZE` and `FILE_TYPE_NOT_ALLOWED` for multi-file scenario; accept optional `status` body field
-- [ ] T012 [P] [US1] Update `frontend/src/services/api.ts` — update `createIdea()` to accept `FormData` with `files` (multiple) and optional `status` field
-- [ ] T013 [US1] Rewrite `frontend/src/components/ideas/IdeaForm.tsx` — replace single-file input with multi-file picker (`multiple`); maintain pending-file list state with name + size display; per-file remove button; enforce 5-file client-side cap with inline error; show MIME/size rejection errors returned from API
-- [ ] T014 [US1] Update `frontend/src/pages/SubmitIdeaPage.tsx` — construct and pass multi-file `FormData` to `api.createIdea()`
+- [x] T010 [US1] Update `backend/src/services/ideaService.js` `create()` — accept `files[]` array; insert each into `idea_attachments`; enforce max-5 limit; allow `status: 'Draft'` with relaxed field validation; stop writing to legacy `file_path`/`file_original_name` columns
+- [x] T011 [US1] Update `backend/src/routes/ideas.js` `POST /api/ideas` — switch from `upload.single` to `uploadArray`; pass `req.files` to `ideaService.create()`; handle `LIMIT_FILE_SIZE` and `FILE_TYPE_NOT_ALLOWED` for multi-file scenario; accept optional `status` body field
+- [x] T012 [P] [US1] Update `frontend/src/services/api.ts` — update `createIdea()` to accept `FormData` with `files` (multiple) and optional `status` field
+- [x] T013 [US1] Rewrite `frontend/src/components/ideas/IdeaForm.tsx` — replace single-file input with multi-file picker (`multiple`); maintain pending-file list state with name + size display; per-file remove button; enforce 5-file client-side cap with inline error; show MIME/size rejection errors returned from API
+- [x] T014 [US1] Update `frontend/src/pages/SubmitIdeaPage.tsx` — construct and pass multi-file `FormData` to `api.createIdea()`
 
 **Checkpoint**: User Story 1 is fully functional and independently testable.
 
@@ -80,25 +80,25 @@
 
 > **Write these tests FIRST — they MUST fail before T017–T020 are implemented.**
 
-- [ ] T015 [P] [US2] Add unit tests for draft CRUD to `backend/tests/unit/ideaService.test.js` — cover `update()` ownership enforcement, `submit()` field validation, `deleteDraft()` cascade, `removeAttachment()` ownership; assert `getById()` returns null for Draft to non-owner
+- [~] T015 [P] [US2] Add unit tests for draft CRUD to `backend/tests/unit/ideaService.test.js` — cover `update()` ownership enforcement, `submit()` field validation, `deleteDraft()` cascade, `removeAttachment()` ownership; assert `getById()` returns null for Draft to non-owner
 
 ### Implementation for User Story 2 — Backend
 
-- [ ] T016 [US2] Add `ideaService.update(ideaId, callerId, data)` to `backend/src/services/ideaService.js` — update draft title/description/category; insert new files into `idea_attachments`; enforce max-5 total; reject if not Draft; reject if caller ≠ owner
-- [ ] T017 [US2] Add `ideaService.submit(ideaId, callerId)` to `backend/src/services/ideaService.js` — validate required fields; set `submitted_at = CURRENT_TIMESTAMP`; transition status Draft → Submitted; reject if caller ≠ owner
-- [ ] T018 [US2] Add `ideaService.deleteDraft(ideaId, callerId)` to `backend/src/services/ideaService.js` — delete idea row (CASCADE removes `idea_attachments` and deletes physical files); reject if status ≠ Draft or caller ≠ owner
-- [ ] T019 [US2] Add `ideaService.removeAttachment(attachmentId, callerId)` to `backend/src/services/ideaService.js` — delete single `idea_attachments` row; verify parent idea is Draft and caller is owner; delete physical file
-- [ ] T020 [US2] Add `PATCH /api/ideas/:id` to `backend/src/routes/ideas.js` — use `uploadArray`; call `ideaService.update()` for field/file updates; if `body.status === 'Submitted'` call `ideaService.submit()` instead; map 403/404/409 errors
-- [ ] T021 [US2] Add `DELETE /api/ideas/:id` to `backend/src/routes/ideas.js` — call `ideaService.deleteDraft()`; respond 204; map errors
-- [ ] T022 [US2] Add `DELETE /api/ideas/:id/attachments/:attachmentId` to `backend/src/routes/ideas.js` — call `ideaService.removeAttachment()`; respond 204; map errors
+- [x] T016 [US2] Add `ideaService.update(ideaId, callerId, data)` to `backend/src/services/ideaService.js` — update draft title/description/category; insert new files into `idea_attachments`; enforce max-5 total; reject if not Draft; reject if caller ≠ owner
+- [x] T017 [US2] Add `ideaService.submit(ideaId, callerId)` to `backend/src/services/ideaService.js` — validate required fields; set `submitted_at = CURRENT_TIMESTAMP`; transition status Draft → Submitted; reject if caller ≠ owner
+- [x] T018 [US2] Add `ideaService.deleteDraft(ideaId, callerId)` to `backend/src/services/ideaService.js` — delete idea row (CASCADE removes `idea_attachments` and deletes physical files); reject if status ≠ Draft or caller ≠ owner
+- [x] T019 [US2] Add `ideaService.removeAttachment(attachmentId, callerId)` to `backend/src/services/ideaService.js` — delete single `idea_attachments` row; verify parent idea is Draft and caller is owner; delete physical file
+- [x] T020 [US2] Add `PATCH /api/ideas/:id` to `backend/src/routes/ideas.js` — use `uploadArray`; call `ideaService.update()` for field/file updates; if `body.status === 'Submitted'` call `ideaService.submit()` instead; map 403/404/409 errors
+- [x] T021 [US2] Add `DELETE /api/ideas/:id` to `backend/src/routes/ideas.js` — call `ideaService.deleteDraft()`; respond 204; map errors
+- [x] T022 [US2] Add `DELETE /api/ideas/:id/attachments/:attachmentId` to `backend/src/routes/ideas.js` — call `ideaService.removeAttachment()`; respond 204; map errors
 
 ### Implementation for User Story 2 — Frontend
 
-- [ ] T023 [P] [US2] Add `updateDraft()`, `submitDraft()`, `deleteDraft()`, `removeAttachment()` to `frontend/src/services/api.ts`
-- [ ] T024 [US2] Update `frontend/src/components/ideas/IdeaForm.tsx` — add "Save as Draft" button alongside "Submit"; on save-draft click: POST with `status: 'Draft'` (or PATCH if `draftId` already exists); store returned `draftId` in component state; redirect to profile on success; per-attachment remove calls `api.removeAttachment()` when editing an existing draft
-- [ ] T025 [US2] Update `frontend/src/pages/SubmitIdeaPage.tsx` — accept optional `draftId` prop/param; on mount with `draftId`, fetch draft via `api.getIdeaById()` and pre-fill `IdeaForm` fields and attachment list
-- [ ] T026 [US2] Update `frontend/src/components/ideas/IdeaCard.tsx` — render distinct "Draft" badge (different colour/style from other statuses) when `idea.status === 'Draft'`
-- [ ] T027 [US2] Update `frontend/src/pages/ProfileView.tsx` — show Resume and Delete action buttons on Draft idea cards; Resume navigates to `SubmitIdeaPage` with the draft's ID; Delete calls `api.deleteDraft()` with confirmation prompt, then removes card from list
+- [x] T023 [P] [US2] Add `updateDraft()`, `submitDraft()`, `deleteDraft()`, `removeAttachment()` to `frontend/src/services/api.ts`
+- [x] T024 [US2] Update `frontend/src/components/ideas/IdeaForm.tsx` — add "Save as Draft" button alongside "Submit"; on save-draft click: POST with `status: 'Draft'` (or PATCH if `draftId` already exists); store returned `draftId` in component state; redirect to profile on success; per-attachment remove calls `api.removeAttachment()` when editing an existing draft
+- [x] T025 [US2] Update `frontend/src/pages/SubmitIdeaPage.tsx` — accept optional `draftId` prop/param; on mount with `draftId`, fetch draft via `api.getIdeaById()` and pre-fill `IdeaForm` fields and attachment list
+- [x] T026 [US2] Update `frontend/src/components/ideas/IdeaCard.tsx` — render distinct "Draft" badge (different colour/style from other statuses) when `idea.status === 'Draft'`
+- [x] T027 [US2] Update `frontend/src/pages/ProfileView.tsx` — show Resume and Delete action buttons on Draft idea cards; Resume navigates to `SubmitIdeaPage` with the draft's ID; Delete calls `api.deleteDraft()` with confirmation prompt, then removes card from list
 
 **Checkpoint**: User Stories 1 and 2 are both fully functional and independently testable.
 
@@ -112,9 +112,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T028 [US3] Add auto-save logic to `frontend/src/components/ideas/IdeaForm.tsx` — debounce field changes with a 30-second timer; on first auto-save with no `draftId`, POST with `status: 'Draft'`; on subsequent auto-saves, PATCH with `draftId`; clear timer on unmount; handle `visibilitychange` to skip auto-save when tab is hidden
-- [ ] T029 [US3] Add draft-recovery banner to `frontend/src/pages/SubmitIdeaPage.tsx` — on mount check for an existing user draft via `GET /api/ideas/mine` (filter `status === 'Draft'`); if found, display banner with Resume / Discard options; Resume pre-fills form; Discard calls `api.deleteDraft()` and shows blank form
-- [ ] T030 [US3] Handle auto-save conflict in `frontend/src/components/ideas/IdeaForm.tsx` — if PATCH returns 409 (idea no longer a draft), stop auto-save and show a non-blocking toast informing the user
+- [x] T028 [US3] Add auto-save logic to `frontend/src/components/ideas/IdeaForm.tsx` — debounce field changes with a 30-second timer; on first auto-save with no `draftId`, POST with `status: 'Draft'`; on subsequent auto-saves, PATCH with `draftId`; clear timer on unmount; handle `visibilitychange` to skip auto-save when tab is hidden
+- [x] T029 [US3] Add draft-recovery banner to `frontend/src/pages/SubmitIdeaPage.tsx` — on mount check for an existing user draft via `GET /api/ideas/mine` (filter `status === 'Draft'`); if found, display banner with Resume / Discard options; Resume pre-fills form; Discard calls `api.deleteDraft()` and shows blank form
+- [x] T030 [US3] Handle auto-save conflict in `frontend/src/components/ideas/IdeaForm.tsx` — if PATCH returns 409 (idea no longer a draft), stop auto-save and show a non-blocking toast informing the user
 
 **Checkpoint**: All three user stories are fully functional and independently testable.
 
@@ -122,9 +122,9 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T031 [P] Create `backend/src/db/migrations/003-enhanced-idea-form.sql` — SQLite-compatible migration: recreate `ideas` table preserving existing data; create `idea_attachments` table
-- [ ] T032 Update `frontend/src/components/ideas/IdeaList.tsx` and `frontend/src/pages/ReviewView.tsx` — verify no draft ideas ever appear (no code change expected; add defensive comment confirming service-layer filter is the guard)
-- [ ] T033 [P] Add client-side MIME-type and file-size pre-check in `frontend/src/components/ideas/IdeaForm.tsx` — validate each selected file against allowed MIME list and 10 MB cap before sending to server; display inline error and skip upload for invalid files
+- [x] T031 [P] Create `backend/src/db/migrations/003-enhanced-idea-form.sql` — SQLite-compatible migration: recreate `ideas` table preserving existing data; create `idea_attachments` table
+- [x] T032 Update `frontend/src/components/ideas/IdeaList.tsx` and `frontend/src/pages/ReviewView.tsx` — verify no draft ideas ever appear (no code change expected; add defensive comment confirming service-layer filter is the guard)
+- [x] T033 [P] Add client-side MIME-type and file-size pre-check in `frontend/src/components/ideas/IdeaForm.tsx` — validate each selected file against allowed MIME list and 10 MB cap before sending to server; display inline error and skip upload for invalid files
 
 ---
 

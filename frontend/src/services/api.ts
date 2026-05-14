@@ -22,6 +22,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error('Unauthorized');
   }
 
+  if (res.status === 204) return undefined as T;
+
   const data = (await res.json()) as T;
 
   if (!res.ok) {
@@ -56,11 +58,35 @@ export async function getIdea(id: number): Promise<{ idea: IdeaDetail }> {
   return request<{ idea: IdeaDetail }>(`/ideas/${id}`);
 }
 
-export async function createIdea(formData: FormData): Promise<{ idea: Idea }> {
-  return request<{ idea: Idea }>('/ideas', {
+export async function createIdea(formData: FormData): Promise<{ idea: IdeaDetail }> {
+  return request<{ idea: IdeaDetail }>('/ideas', {
     method: 'POST',
     body: formData,
   });
+}
+
+export async function updateDraft(id: number, formData: FormData): Promise<{ idea: IdeaDetail }> {
+  return request<{ idea: IdeaDetail }>(`/ideas/${id}`, {
+    method: 'PATCH',
+    body: formData,
+  });
+}
+
+export async function submitDraft(id: number): Promise<{ idea: IdeaDetail }> {
+  const fd = new FormData();
+  fd.append('status', 'Submitted');
+  return request<{ idea: IdeaDetail }>(`/ideas/${id}`, {
+    method: 'PATCH',
+    body: fd,
+  });
+}
+
+export async function deleteDraft(id: number): Promise<void> {
+  return request<void>(`/ideas/${id}`, { method: 'DELETE' });
+}
+
+export async function removeAttachment(ideaId: number, attachmentId: number): Promise<void> {
+  return request<void>(`/ideas/${ideaId}/attachments/${attachmentId}`, { method: 'DELETE' });
 }
 
 export async function updateIdeaStatus(

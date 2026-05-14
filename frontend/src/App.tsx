@@ -17,6 +17,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<IdeasPage />} />
             <Route path="/ideas/new" element={<SubmitIdeaPage />} />
+            <Route path="/ideas/:id/edit" element={<SubmitIdeaPage />} />
             <Route path="/ideas/:id" element={<IdeaDetailPage />} />
           </Route>
         </Routes>

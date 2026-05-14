@@ -6,6 +6,8 @@ import StatusBadge from '../components/ideas/StatusBadge';
 import Skeleton from '../components/ui/Skeleton';
 import type { Idea } from '../types';
 
+// Note: Draft ideas are excluded at the service layer (ideaService.list() → WHERE status != 'Draft')
+// and will never appear in the admin review list, even if the filter is set to 'All'.
 type StatusFilter = 'All' | Idea['status'];
 
 const STATUS_FILTERS: StatusFilter[] = ['All', 'Submitted', 'Under Review', 'Accepted', 'Rejected'];

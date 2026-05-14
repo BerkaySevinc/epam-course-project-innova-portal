@@ -67,7 +67,7 @@ export default function PillNav({ active, onChange, isAdmin }: PillNavProps) {
               backdropFilter: 'blur(12px)',
               WebkitBackdropFilter: 'blur(12px)',
               color: isActive ? 'var(--pill-active-color)' : 'var(--pill-color)',
-              boxShadow: isActive ? '0 2px 12px rgba(0,0,0,0.12)' : 'none',
+              boxShadow: isActive ? 'var(--pill-active-shadow)' : 'var(--pill-shadow)',
               transition: 'background 0.25s var(--spring-easing), border-color 0.25s var(--spring-easing), color 0.2s ease, box-shadow 0.25s ease',
               willChange: 'transform',
             }}

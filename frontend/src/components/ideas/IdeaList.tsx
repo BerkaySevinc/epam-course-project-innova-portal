@@ -7,6 +7,9 @@ interface Props {
   loading: boolean;
 }
 
+// Note: Draft ideas are never included in this list.
+// The service-layer guard (ideaService.list() → WHERE status != 'Draft')
+// ensures drafts cannot reach this component.
 export default function IdeaList({ ideas, loading }: Props) {
   if (loading) {
     return (

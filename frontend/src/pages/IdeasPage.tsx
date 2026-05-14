@@ -26,8 +26,8 @@ export default function IdeasPage() {
       <div className="flex flex-col md:flex-row flex-1">
         {/* Left pill nav — horizontal strip on mobile, vertical sidebar on desktop */}
         <aside
-          className="flex-shrink-0 md:w-52 border-b md:border-b-0 md:border-r border-white/10 px-4 py-4 md:py-6"
-          style={{ background: 'rgba(255,255,255,0.02)' }}
+          className="flex-shrink-0 md:w-52 border-b md:border-b-0 md:border-r px-4 py-4 md:py-6"
+          style={{ background: 'var(--sidebar-bg)', borderColor: 'var(--sidebar-border)' }}
         >
           <PillNav active={activeView} onChange={setActiveView} isAdmin={isAdmin} />
         </aside>

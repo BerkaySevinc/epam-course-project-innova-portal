@@ -52,8 +52,12 @@ export default function IdeaDetailPage() {
 
               <div className="flex items-center gap-3 text-white/40 text-sm mb-6">
                 <span>{idea.category}</span>
-                <span>·</span>
-                <span>{new Date(idea.submittedAt).toLocaleString()}</span>
+                {idea.submittedAt && (
+                  <>
+                    <span>·</span>
+                    <span>{new Date(idea.submittedAt).toLocaleString()}</span>
+                  </>
+                )}
                 {currentUser?.role === 'admin' && idea.submitterName && (
                   <>
                     <span>·</span>
@@ -64,17 +68,24 @@ export default function IdeaDetailPage() {
 
               <p className="text-white/80 leading-relaxed whitespace-pre-wrap mb-6">{idea.description}</p>
 
-              {idea.fileUrl && (
-                <a
-                  href={idea.fileUrl}
-                  download={idea.fileOriginalName}
-                  className="inline-flex items-center gap-2 text-violet-400 hover:underline text-sm"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                  </svg>
-                  {idea.fileOriginalName ?? 'Download attachment'}
-                </a>
+              {idea.attachments && idea.attachments.length > 0 && (
+                <div className="flex flex-col gap-2 mb-6">
+                  <p className="text-xs text-white/40 uppercase tracking-wide mb-1">Attachments</p>
+                  {idea.attachments.map((a) => (
+                    <a
+                      key={a.id}
+                      href={a.url}
+                      download={a.originalName}
+                      className="inline-flex items-center gap-2 text-violet-400 hover:underline text-sm"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                      </svg>
+                      {a.originalName}
+                      <span className="text-white/30 text-xs">({(a.size / 1024).toFixed(0)} KB)</span>
+                    </a>
+                  ))}
+                </div>
               )}
 
               {idea.adminComment && (

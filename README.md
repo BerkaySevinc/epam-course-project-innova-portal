@@ -199,7 +199,6 @@ Run the task generation workflow for the navigation pill switcher views implemen
 
 **[23]** /speckit-implement
 
-Implement the navigation pill switcher views feature (002-nav-pill-views). All 17 tasks completed across 6 phases: (1) Added `IdeaStats` type and `getMyIdeas()`/`getIdeaStats()` to the API service layer. (2) Added `listBySubmitter()` and `getStats()` to the backend service, wired up `GET /api/ideas/mine` and `GET /api/ideas/stats` routes with auth and admin enforcement. (3) Created `PillNav.tsx` (responsive: vertical on desktop, horizontal on mobile) and refactored `IdeasPage` into a three-view container. (4) Created `ProfileView.tsx` showing user profile info and own ideas with empty-state and skeleton loading. (5) Created `ReviewView.tsx` with status filter tabs, count badges, and client-side filtering. (6) Polish: active pill visual state and responsive layout verified.
 
 ---
 
@@ -228,3 +227,40 @@ Run the task generation workflow for the enhanced idea submission form implement
 **[28]** Commit.
 
 ---
+
+**[29]** /speckit-implement
+
+---
+
+**[30]** Commit.
+
+---
+
+**[31]** /speckit-specify
+
+Add a new feature to the existing project: Reddit-style idea voting. On the home page, each idea card will have upvote (▲) and downvote (▼) buttons. Users can cast, switch, or retract their vote; the net vote score (all users' combined votes) is displayed on the card and updates immediately upon interaction.
+
+---
+
+**[32]** /speckit-clarify
+
+Ran the clarification workflow for the idea voting feature. Three questions were asked and answered: (1) When an unauthenticated user clicks a vote button, an inline toast/modal is shown ("You must log in to vote" + login button) — no full-page redirect. (2) The idea list retains its existing order (submission date); sorting by vote score is out of scope. (3) Votes are fully anonymous for all roles including admins — only the net score is visible; no per-user vote breakdown is exposed.
+
+---
+
+**[33]** /speckit-plan
+
+Run the implementation planning workflow for the idea voting specification.
+
+---
+
+**[34]** /speckit-tasks
+
+Run the task generation workflow for the idea voting implementation plan.
+
+---
+
+**[35]** Commit.
+
+---
+

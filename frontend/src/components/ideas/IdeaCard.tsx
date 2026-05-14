@@ -52,8 +52,12 @@ export default function IdeaCard({ idea, index = 0 }: Props) {
       {/* Bottom row: meta only */}
       <div className="flex items-center gap-2 text-white/40 text-xs flex-wrap">
           <span>{idea.category}</span>
-          <span>·</span>
-          <span>{new Date(idea.submittedAt).toLocaleDateString()}</span>
+          {idea.submittedAt && (
+            <>
+              <span>·</span>
+              <span>{new Date(idea.submittedAt).toLocaleDateString()}</span>
+            </>
+          )}
           {idea.submitterName && (
             <>
               <span>·</span>

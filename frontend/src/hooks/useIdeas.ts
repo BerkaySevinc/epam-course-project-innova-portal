@@ -22,14 +22,17 @@ export function useMyIdeas() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const fetch = useCallback(() => {
+    setLoading(true);
     api.getMyIdeas()
       .then((data) => setIdeas(data.ideas))
       .catch((err: unknown) => setError((err as { message?: string }).message ?? 'Failed to load your ideas'))
       .finally(() => setLoading(false));
   }, []);
 
-  return { ideas, loading, error };
+  useEffect(() => { fetch(); }, [fetch]);
+
+  return { ideas, loading, error, refetch: fetch };
 }
 
 export function useIdeaStats() {

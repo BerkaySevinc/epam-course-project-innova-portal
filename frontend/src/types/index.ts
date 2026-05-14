@@ -5,12 +5,20 @@ export interface User {
   role: 'employee' | 'admin';
 }
 
+export interface Attachment {
+  id: number;
+  originalName: string;
+  size: number;
+  mimeType: string;
+  url: string;
+}
+
 export interface Idea {
   id: number;
   title: string;
   category: 'Technology' | 'Process' | 'People' | 'Customer Experience' | 'Other';
-  status: 'Submitted' | 'Under Review' | 'Accepted' | 'Rejected';
-  submittedAt: string;
+  status: 'Draft' | 'Submitted' | 'Under Review' | 'Accepted' | 'Rejected';
+  submittedAt: string | null;
   submitterName?: string;
 }
 
@@ -20,6 +28,7 @@ export interface IdeaDetail extends Idea {
   fileOriginalName?: string;
   adminComment?: string;
   evaluatedAt?: string;
+  attachments: Attachment[];
 }
 
 export interface ApiError {

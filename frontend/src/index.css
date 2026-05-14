@@ -25,12 +25,16 @@
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.12);
 
-  --pill-active-bg: rgba(0,0,0,0.1);
-  --pill-active-border: rgba(0,0,0,0.22);
-  --pill-active-color: #0f0f0f;
-  --pill-bg: rgba(0,0,0,0.04);
-  --pill-border: rgba(0,0,0,0.1);
-  --pill-color: rgba(15,15,15,0.55);
+  --pill-active-bg: rgba(108,92,231,0.1);
+  --pill-active-border: rgba(108,92,231,0.3);
+  --pill-active-color: #5b4cd0;
+  --pill-active-shadow: none;
+  --pill-bg: transparent;
+  --pill-border: rgba(0,0,0,0.12);
+  --pill-color: rgba(15,15,15,0.6);
+  --pill-shadow: none;
+  --sidebar-bg: rgba(0,0,0,0.03);
+  --sidebar-border: rgba(0,0,0,0.08);
 
   --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -55,9 +59,13 @@
   --pill-active-bg: rgba(255,255,255,0.18);
   --pill-active-border: rgba(255,255,255,0.35);
   --pill-active-color: #fff;
+  --pill-active-shadow: 0 2px 12px rgba(0,0,0,0.18);
   --pill-bg: rgba(255,255,255,0.05);
   --pill-border: rgba(255,255,255,0.1);
   --pill-color: rgba(255,255,255,0.55);
+  --pill-shadow: none;
+  --sidebar-bg: rgba(255,255,255,0.02);
+  --sidebar-border: rgba(255,255,255,0.08);
 
   --text: #f0f0f0;
   --text-h: #f0f0f0;
@@ -177,7 +185,7 @@
 [data-theme="light"] select option { background: #ffffff; color: #111827; }
 
 /* NavBar */
-[data-theme="light"] nav {
+[data-theme="light"] nav:not([aria-label="View navigation"]) {
   background: rgba(250,250,250,0.88) !important;
   border-bottom-color: rgba(0,0,0,0.1) !important;
 }

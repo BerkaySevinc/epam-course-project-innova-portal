@@ -1,13 +1,32 @@
+import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useMyIdeas } from '../hooks/useIdeas';
+import IdeaCard from '../components/ideas/IdeaCard';
 import StatusBadge from '../components/ideas/StatusBadge';
 import Skeleton from '../components/ui/Skeleton';
+import Button from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
+import * as api from '../services/api';
 
 export default function ProfileView() {
   const { currentUser } = useAuth();
-  const { ideas, loading } = useMyIdeas();
+  const { ideas, loading, refetch } = useMyIdeas();
   const navigate = useNavigate();
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  async function handleDeleteDraft(e: React.MouseEvent, ideaId: number) {
+    e.stopPropagation();
+    if (!confirm('Delete this draft permanently?')) return;
+    setDeletingId(ideaId);
+    try {
+      await api.deleteDraft(ideaId);
+      refetch();
+    } catch {
+      alert('Failed to delete draft.');
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   return (
     <div style={{ animation: 'enterFade 0.35s var(--spring-easing) both', opacity: 0 }}>
@@ -41,7 +60,7 @@ export default function ProfileView() {
 
       {loading ? (
         <div className="flex flex-col gap-3">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-28" />)}
         </div>
       ) : ideas.length === 0 ? (
         <div
@@ -52,26 +71,60 @@ export default function ProfileView() {
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {ideas.map((idea, i) => (
-            <div
-              key={idea.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate(`/ideas/${idea.id}`)}
-              onKeyDown={(e) => e.key === 'Enter' && navigate(`/ideas/${idea.id}`)}
-              className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl border border-white/10 cursor-pointer hover:border-violet-400/40 hover:bg-white/10 transition-all duration-200"
-              style={{
-                background: 'var(--glass-bg)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                animation: `enterFade 0.3s var(--spring-easing) ${i * 0.05}s both`,
-                willChange: 'transform',
-              }}
-            >
-              <span className="text-white text-sm font-medium truncate">{idea.title}</span>
-              <StatusBadge status={idea.status} />
-            </div>
-          ))}
+          {ideas.map((idea, i) => {
+            if (idea.status === 'Draft') {
+              return (
+                <div
+                  key={idea.id}
+                  className="p-6 rounded-xl border border-white/10 flex flex-col"
+                  style={{
+                    background: 'var(--glass-bg)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    animation: `enterFade 0.3s var(--spring-easing) ${i * 0.05}s both`,
+                    willChange: 'transform',
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3
+                      className="text-white line-clamp-2"
+                      style={{ fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.3 }}
+                    >
+                      {idea.title || <em className="text-white/30 font-normal">Untitled draft</em>}
+                    </h3>
+                    <StatusBadge status={idea.status} />
+                  </div>
+                  {idea.description && (
+                    <p
+                      className="line-clamp-3"
+                      style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--text-secondary)', marginTop: '0.5rem' }}
+                    >
+                      {idea.description}
+                    </p>
+                  )}
+                  <div style={{ flex: 1, minHeight: '1rem' }} />
+                  <div className="flex items-center gap-2 mt-3">
+                    <Button
+                      variant="secondary"
+                      className="text-xs py-1 px-3"
+                      onClick={() => navigate(`/ideas/${idea.id}/edit`)}
+                    >
+                      Resume
+                    </Button>
+                    <Button
+                      variant="danger"
+                      className="text-xs py-1 px-3"
+                      disabled={deletingId === idea.id}
+                      onClick={(e) => handleDeleteDraft(e, idea.id)}
+                    >
+                      {deletingId === idea.id ? '…' : 'Delete'}
+                    </Button>
+                  </div>
+                </div>
+              );
+            }
+            return <IdeaCard key={idea.id} idea={idea} index={i} />;
+          })}
         </div>
       )}
     </div>

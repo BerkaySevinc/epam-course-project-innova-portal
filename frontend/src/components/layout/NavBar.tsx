@@ -33,8 +33,8 @@ export default function NavBar() {
         Innova
       </Link>
       {currentUser && (
-        <div className="flex items-center gap-3">
-          <span className="text-white/60 text-sm">{currentUser.name}</span>
+        <div className="flex items-center gap-3 pr-1">
+          <span style={{ color: 'var(--text)', fontSize: '0.9rem', fontWeight: 600 }}>{currentUser.name}</span>
           <Button variant="secondary" onClick={logout} className="text-sm py-1 px-3">
             Sign out
           </Button>
