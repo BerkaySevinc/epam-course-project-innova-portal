@@ -1,7 +1,8 @@
+﻿import fs from 'fs';
 import db from '../db/database.js';
 
 const VALID_CATEGORIES = ['Technology', 'Process', 'People', 'Customer Experience', 'Other'];
-const VALID_STATUSES = ['Submitted', 'Under Review', 'Accepted', 'Rejected'];
+const VALID_STATUSES = ['Draft', 'Submitted', 'Under Review', 'Accepted', 'Rejected'];
 
 const TRANSITIONS = {
   Submitted: ['Under Review'],
@@ -14,14 +15,28 @@ function makeError(message, status) {
   return Object.assign(new Error(message), { status });
 }
 
-function mapRow(row, callerRole) {
+function fetchAttachments(ideaIds) {
+  if (!ideaIds.length) return {};
+  const placeholders = ideaIds.map(() => '?').join(', ');
+  const rows = db
+    .prepare(`SELECT * FROM idea_attachments WHERE idea_id IN (${placeholders}) ORDER BY uploaded_at ASC`)
+    .all(...ideaIds);
+  const map = {};
+  for (const row of rows) {
+    if (!map[row.idea_id]) map[row.idea_id] = [];
+    map[row.idea_id].push(row);
+  }
+  return map;
+}
+
+function mapRow(row, callerRole, attachmentRows = []) {
   if (!row) return null;
   const idea = {
     id: row.id,
     title: row.title,
     category: row.category,
     status: row.status,
-    submittedAt: row.submitted_at,
+    submittedAt: row.submitted_at ?? null,
   };
   if (callerRole === 'admin' && row.submitter_name !== undefined) {
     idea.submitterName = row.submitter_name;
@@ -31,27 +46,120 @@ function mapRow(row, callerRole) {
   if (row.file_original_name) idea.fileOriginalName = row.file_original_name;
   if (row.admin_comment) idea.adminComment = row.admin_comment;
   if (row.evaluated_at) idea.evaluatedAt = row.evaluated_at;
+  idea.attachments = attachmentRows.map((a) => ({
+    id: a.id,
+    originalName: a.file_original_name,
+    size: a.file_size,
+    mimeType: a.mime_type,
+    url: `/uploads/${a.file_path.split('/').pop()}`,
+  }));
   return idea;
 }
 
-export async function create(submitterId, { title, description, category, file_path, file_original_name } = {}) {
-  if (!title || title.length < 3 || title.length > 200) {
+export async function create(submitterId, { title, description, category, files = [], status = 'Submitted' } = {}) {
+  const isDraft = status === 'Draft';
+  if (!isDraft) {
+    if (!title || title.length < 3 || title.length > 200)
+      throw makeError('Title must be between 3 and 200 characters', 400);
+    if (!description || description.length < 10)
+      throw makeError('Description must be at least 10 characters', 400);
+    if (!VALID_CATEGORIES.includes(category))
+      throw makeError('Invalid category', 400);
+  }
+  if (files.length > 5) throw makeError('Maximum 5 attachments per idea', 400);
+
+  const insertIdea = db.prepare(
+    'INSERT INTO ideas (title, description, category, status, submitter_id, submitted_at) VALUES (?, ?, ?, ?, ?, ?)'
+  );
+  const insertAttachment = db.prepare(
+    'INSERT INTO idea_attachments (idea_id, file_path, file_original_name, file_size, mime_type) VALUES (?, ?, ?, ?, ?)'
+  );
+  const tx = db.transaction(() => {
+    const result = insertIdea.run(
+      title ?? '', description ?? '',
+      VALID_CATEGORIES.includes(category) ? category : 'Other',
+      status, submitterId,
+      isDraft ? null : new Date().toISOString()
+    );
+    const ideaId = result.lastInsertRowid;
+    for (const file of files)
+      insertAttachment.run(ideaId, file.path, file.originalname, file.size, file.mimetype);
+    return ideaId;
+  });
+  const ideaId = tx();
+  const row = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  const attMap = fetchAttachments([ideaId]);
+  return mapRow(row, 'employee', attMap[ideaId] ?? []);
+}
+
+export async function update(ideaId, callerId, { title, description, category, files = [] } = {}) {
+  const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  if (!idea) throw makeError('Idea not found', 404);
+  if (idea.status !== 'Draft') throw makeError('Only draft ideas can be edited', 409);
+  if (idea.submitter_id !== callerId) throw makeError('Forbidden', 403);
+
+  const existing = db.prepare('SELECT COUNT(*) AS cnt FROM idea_attachments WHERE idea_id = ?').get(ideaId).cnt;
+  if (existing + files.length > 5) throw makeError('Maximum 5 attachments per idea', 400);
+
+  const insertAttachment = db.prepare(
+    'INSERT INTO idea_attachments (idea_id, file_path, file_original_name, file_size, mime_type) VALUES (?, ?, ?, ?, ?)'
+  );
+  db.transaction(() => {
+    if (title !== undefined) db.prepare('UPDATE ideas SET title = ? WHERE id = ?').run(title, ideaId);
+    if (description !== undefined) db.prepare('UPDATE ideas SET description = ? WHERE id = ?').run(description, ideaId);
+    if (category !== undefined && VALID_CATEGORIES.includes(category))
+      db.prepare('UPDATE ideas SET category = ? WHERE id = ?').run(category, ideaId);
+    for (const file of files)
+      insertAttachment.run(ideaId, file.path, file.originalname, file.size, file.mimetype);
+  })();
+
+  const row = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  const attMap = fetchAttachments([ideaId]);
+  return mapRow(row, 'employee', attMap[ideaId] ?? []);
+}
+
+export async function submit(ideaId, callerId) {
+  const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  if (!idea) throw makeError('Idea not found', 404);
+  if (idea.status !== 'Draft') throw makeError('Only draft ideas can be submitted', 409);
+  if (idea.submitter_id !== callerId) throw makeError('Forbidden', 403);
+  if (!idea.title || idea.title.length < 3 || idea.title.length > 200)
     throw makeError('Title must be between 3 and 200 characters', 400);
-  }
-  if (!description || description.length < 10) {
+  if (!idea.description || idea.description.length < 10)
     throw makeError('Description must be at least 10 characters', 400);
-  }
-  if (!VALID_CATEGORIES.includes(category)) {
-    throw makeError('Invalid category', 400);
-  }
+  if (!VALID_CATEGORIES.includes(idea.category)) throw makeError('Invalid category', 400);
 
-  const result = db
-    .prepare(
-      'INSERT INTO ideas (title, description, category, submitter_id, file_path, file_original_name) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .run(title, description, category, submitterId, file_path ?? null, file_original_name ?? null);
+  db.prepare("UPDATE ideas SET status = 'Submitted', submitted_at = ? WHERE id = ?").run(
+    new Date().toISOString(), ideaId
+  );
+  const row = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  const attMap = fetchAttachments([ideaId]);
+  return mapRow(row, 'employee', attMap[ideaId] ?? []);
+}
 
-  return db.prepare('SELECT * FROM ideas WHERE id = ?').get(result.lastInsertRowid);
+export async function deleteDraft(ideaId, callerId) {
+  const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
+  if (!idea) throw makeError('Idea not found', 404);
+  if (idea.status !== 'Draft') throw makeError('Only draft ideas can be deleted', 409);
+  if (idea.submitter_id !== callerId) throw makeError('Forbidden', 403);
+
+  const attachments = db.prepare('SELECT * FROM idea_attachments WHERE idea_id = ?').all(ideaId);
+  db.transaction(() => { db.prepare('DELETE FROM ideas WHERE id = ?').run(ideaId); })();
+  for (const a of attachments) {
+    try { fs.unlinkSync(a.file_path); } catch (_) { /* ignore */ }
+  }
+}
+
+export async function removeAttachment(attachmentId, callerId) {
+  const attachment = db.prepare('SELECT * FROM idea_attachments WHERE id = ?').get(attachmentId);
+  if (!attachment) throw makeError('Attachment not found', 404);
+  const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(attachment.idea_id);
+  if (!idea) throw makeError('Idea not found', 404);
+  if (idea.status !== 'Draft') throw makeError('Only draft ideas can be modified', 409);
+  if (idea.submitter_id !== callerId) throw makeError('Forbidden', 403);
+
+  db.prepare('DELETE FROM idea_attachments WHERE id = ?').run(attachmentId);
+  try { fs.unlinkSync(attachment.file_path); } catch (_) { /* ignore */ }
 }
 
 export async function list(callerRole) {
@@ -60,13 +168,15 @@ export async function list(callerRole) {
     .prepare(
       `SELECT i.*${nameCol} FROM ideas i
        LEFT JOIN users u ON i.submitter_id = u.id
+       WHERE i.status != 'Draft'
        ORDER BY i.submitted_at DESC`
     )
     .all();
-  return rows.map((r) => mapRow(r, callerRole));
+  const attMap = fetchAttachments(rows.map((r) => r.id));
+  return rows.map((r) => mapRow(r, callerRole, attMap[r.id] ?? []));
 }
 
-export async function getById(id, callerRole) {
+export async function getById(id, callerRole, callerId) {
   const nameCol = callerRole === 'admin' ? ', u.name AS submitter_name' : '';
   const row = db
     .prepare(
@@ -77,31 +187,24 @@ export async function getById(id, callerRole) {
        WHERE i.id = ?`
     )
     .get(id);
-  return mapRow(row, callerRole);
+  if (!row) return null;
+  if (row.status === 'Draft' && row.submitter_id !== callerId) return null;
+  const attMap = fetchAttachments([id]);
+  return mapRow(row, callerRole, attMap[id] ?? []);
 }
 
 export async function updateStatus(ideaId, evaluatorId, newStatus, comment) {
-  if (!VALID_STATUSES.includes(newStatus)) {
-    throw makeError('Invalid status', 400);
-  }
-
+  if (!VALID_STATUSES.includes(newStatus)) throw makeError('Invalid status', 400);
   const idea = db.prepare('SELECT * FROM ideas WHERE id = ?').get(ideaId);
   if (!idea) throw makeError('Idea not found', 404);
-
   const allowed = TRANSITIONS[idea.status] ?? [];
-  if (!allowed.includes(newStatus)) {
-    throw makeError('Invalid status transition', 409);
-  }
-
+  if (!allowed.includes(newStatus)) throw makeError('Invalid status transition', 409);
   if (newStatus === 'Accepted' || newStatus === 'Rejected') {
-    if (!comment || !comment.trim()) {
+    if (!comment || !comment.trim())
       throw makeError('Comment is required when accepting or rejecting an idea', 400);
-    }
-    db.prepare(
-      'INSERT INTO evaluations (idea_id, evaluator_id, comment) VALUES (?, ?, ?)'
-    ).run(ideaId, evaluatorId, comment.trim());
+    db.prepare('INSERT INTO evaluations (idea_id, evaluator_id, comment) VALUES (?, ?, ?)')
+      .run(ideaId, evaluatorId, comment.trim());
   }
-
   db.prepare('UPDATE ideas SET status = ? WHERE id = ?').run(newStatus, ideaId);
   return getById(ideaId, 'admin');
 }
@@ -112,20 +215,20 @@ export async function listBySubmitter(submitterId) {
       `SELECT id, title, category, status, submitted_at
        FROM ideas
        WHERE submitter_id = ?
-       ORDER BY submitted_at DESC`
+       ORDER BY CASE WHEN status = 'Draft' THEN 0 ELSE 1 END ASC, submitted_at DESC`
     )
     .all(submitterId);
-  return rows.map((r) => mapRow(r, 'employee'));
+  const attMap = fetchAttachments(rows.map((r) => r.id));
+  return rows.map((r) => mapRow(r, 'employee', attMap[r.id] ?? []));
 }
 
 export async function getStats() {
   const rows = db
-    .prepare(`SELECT status, COUNT(*) AS count FROM ideas GROUP BY status`)
+    .prepare(`SELECT status, COUNT(*) AS cnt FROM ideas WHERE status != 'Draft' GROUP BY status`)
     .all();
-
-  const zero = { Submitted: 0, 'Under Review': 0, Accepted: 0, Rejected: 0 };
-  for (const row of rows) {
-    zero[row.status] = row.count;
+  const stats = { Submitted: 0, 'Under Review': 0, Accepted: 0, Rejected: 0 };
+  for (const r of rows) {
+    if (r.status in stats) stats[r.status] = r.cnt;
   }
-  return zero;
+  return stats;
 }

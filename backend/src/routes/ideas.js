@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import authMiddleware from '../middleware/auth.js';
 import requireAdmin from '../middleware/requireAdmin.js';
-import upload from '../middleware/upload.js';
+import { uploadArray } from '../middleware/upload.js';
 import * as ideaService from '../services/ideaService.js';
 
 const router = Router();
@@ -37,7 +37,7 @@ router.get('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    const idea = await ideaService.getById(Number(req.params.id), req.user.role);
+    const idea = await ideaService.getById(Number(req.params.id), req.user.role, req.user.sub);
     if (!idea) return res.status(404).json({ error: 'Idea not found' });
     res.json({ idea });
   } catch (err) {
@@ -46,23 +46,25 @@ router.get('/:id', async (req, res, next) => {
 });
 
 router.post('/', (req, res, next) => {
-  upload.single('file')(req, res, async (err) => {
+  uploadArray(req, res, async (err) => {
     if (err) {
       if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File exceeds 10 MB limit' });
       if (err.code === 'FILE_TYPE_NOT_ALLOWED') return res.status(415).json({ error: 'File type not allowed' });
+      if (err.code === 'LIMIT_UNEXPECTED_FILE') return res.status(400).json({ error: 'Maximum 5 attachments per idea' });
       return next(err);
     }
     try {
-      const { title, description, category } = req.body;
-      if (!title || !description || !category) {
+      const { title, description, category, status } = req.body;
+      const isDraft = status === 'Draft';
+      if (!isDraft && (!title || !description || !category)) {
         return res.status(400).json({ error: 'Title, description, and category are required' });
       }
       const idea = await ideaService.create(req.user.sub, {
         title,
         description,
         category,
-        file_path: req.file?.path,
-        file_original_name: req.file?.originalname,
+        files: req.files ?? [],
+        status: isDraft ? 'Draft' : 'Submitted',
       });
       res.status(201).json({ idea });
     } catch (err2) {
@@ -70,6 +72,60 @@ router.post('/', (req, res, next) => {
       next(err2);
     }
   });
+});
+
+router.patch('/:id', (req, res, next) => {
+  uploadArray(req, res, async (err) => {
+    if (err) {
+      if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File exceeds 10 MB limit' });
+      if (err.code === 'FILE_TYPE_NOT_ALLOWED') return res.status(415).json({ error: 'File type not allowed' });
+      if (err.code === 'LIMIT_UNEXPECTED_FILE') return res.status(400).json({ error: 'Maximum 5 attachments per idea' });
+      return next(err);
+    }
+    try {
+      const ideaId = Number(req.params.id);
+      const { title, description, category, status } = req.body;
+
+      if (status === 'Submitted') {
+        if (title !== undefined || description !== undefined || category !== undefined || (req.files ?? []).length > 0) {
+          await ideaService.update(ideaId, req.user.sub, { title, description, category, files: req.files ?? [] });
+        }
+        const idea = await ideaService.submit(ideaId, req.user.sub);
+        return res.json({ idea });
+      }
+
+      const idea = await ideaService.update(ideaId, req.user.sub, {
+        title,
+        description,
+        category,
+        files: req.files ?? [],
+      });
+      res.json({ idea });
+    } catch (err2) {
+      if (err2.status) return res.status(err2.status).json({ error: err2.message });
+      next(err2);
+    }
+  });
+});
+
+router.delete('/:id', async (req, res, next) => {
+  try {
+    await ideaService.deleteDraft(Number(req.params.id), req.user.sub);
+    res.status(204).end();
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+});
+
+router.delete('/:id/attachments/:attachmentId', async (req, res, next) => {
+  try {
+    await ideaService.removeAttachment(Number(req.params.attachmentId), req.user.sub);
+    res.status(204).end();
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
 });
 
 router.patch('/:id/status', requireAdmin, async (req, res, next) => {

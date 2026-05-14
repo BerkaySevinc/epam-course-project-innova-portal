@@ -11,6 +11,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/png',
   'image/jpeg',
   'image/gif',
+  'image/webp',
 ]);
 
 const storage = multer.diskStorage({
@@ -35,5 +36,11 @@ const upload = multer({
   fileFilter,
   limits: { fileSize: 10 * 1024 * 1024 },
 });
+
+export const uploadArray = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 10 * 1024 * 1024 },
+}).array('files', 5);
 
 export default upload;
