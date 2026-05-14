@@ -28,7 +28,7 @@ export default function IdeaList({ ideas, loading }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3" style={{ minHeight: ideas.length * 88 }}>
+    <div className="flex flex-col gap-4" style={{ minHeight: ideas.length * 88 }}>
       {ideas.map((idea, i) => (
         <IdeaCard key={idea.id} idea={idea} index={i} />
       ))}

@@ -26,7 +26,12 @@
       "Bash(npm uninstall *)",
       "Bash(node node_modules/.bin/tsc --noEmit)",
       "Bash(node node_modules/typescript/bin/tsc --noEmit)",
-      "Bash(node node_modules/vite/bin/vite.js build)"
+      "Bash(node node_modules/vite/bin/vite.js build)",
+      "Bash(npm run *)",
+      "Bash(curl -s -X POST http://localhost:3001/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@epam.com\",\"password\":\"admin123\"}')",
+      "PowerShell($pid = \\(netstat -ano | Select-String \":3001 \" | Where-Object { $_ -match \"LISTENING\" } | ForEach-Object { \\($_ -split '\\\\s+'\\)[-1] } | Select-Object -First 1\\); if \\($pid\\) { Stop-Process -Id $pid -Force; Write-Host \"Killed PID $pid\" } else { Write-Host \"No process on 3001\" })",
+      "PowerShell($processId = \\(netstat -ano | Select-String \":3001 \" | Where-Object { $_ -match \"LISTENING\" } | ForEach-Object { \\($_ -split '\\\\s+'\\)[-1] } | Select-Object -First 1\\); if \\($processId\\) { Stop-Process -Id $processId -Force; Write-Host \"Killed PID $processId\" } else { Write-Host \"No process on 3001\" })",
+      "Bash(node --env-file=.env src/index.js)"
     ]
   }
 }

@@ -10,7 +10,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (currentUser) navigate('/ideas', { replace: true });
+    if (currentUser) navigate('/', { replace: true });
   }, [currentUser, navigate]);
 
   return (
@@ -19,7 +19,7 @@ export default function RegisterPage() {
       <GlassCard className="w-full max-w-sm">
         <h1 className="text-2xl font-bold text-white mb-1">Create account</h1>
         <p className="text-white/50 text-sm mb-6">Join Innova and start sharing ideas</p>
-        <RegisterForm onSubmit={register} onSuccess={() => navigate('/ideas')} />
+        <RegisterForm onSubmit={register} onSuccess={() => navigate('/')} />
         <p className="text-center text-white/40 text-sm mt-4">
           Already have an account?{' '}
           <Link to="/login" className="text-violet-400 hover:underline">Sign in</Link>

@@ -13,14 +13,14 @@ export default function SubmitIdeaPage() {
   async function handleSubmit(formData: FormData) {
     await api.createIdea(formData);
     setSuccess(true);
-    setTimeout(() => navigate('/ideas'), 1500);
+    setTimeout(() => navigate('/'), 1500);
   }
 
   return (
     <div className="min-h-screen">
       <AmbientBackground />
       <NavBar />
-      <main className="max-w-2xl mx-auto px-4 py-8">
+      <main className="max-w-3xl mx-auto px-4 py-8">
         <GlassCard>
           <h1 className="text-2xl font-bold text-white mb-1">Submit an Idea</h1>
           <p className="text-white/50 text-sm mb-6">Share your innovation with the team</p>

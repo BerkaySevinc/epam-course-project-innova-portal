@@ -10,16 +10,16 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (currentUser) navigate('/ideas', { replace: true });
+    if (currentUser) navigate('/', { replace: true });
   }, [currentUser, navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <AmbientBackground />
       <GlassCard className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-white mb-1">Welcome back</h1>
-        <p className="text-white/50 text-sm mb-6">Sign in to your Innova account</p>
-        <LoginForm onSubmit={login} onSuccess={() => navigate('/ideas')} />
+        <h1 className="text-2xl font-bold text-white mb-1 text-center">Welcome back</h1>
+        <p className="text-white/50 text-sm mb-6 text-center">Sign in to your Innova account</p>
+        <LoginForm onSubmit={login} onSuccess={() => navigate('/')} />
         <p className="text-center text-white/40 text-sm mt-4">
           No account?{' '}
           <Link to="/register" className="text-violet-400 hover:underline">Register</Link>

@@ -7,7 +7,8 @@ export default function AmbientBackground() {
         inset: 0,
         zIndex: -1,
         overflow: 'hidden',
-        background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)',
+        background: 'var(--ambient-bg)',
+        transition: 'background 0.5s ease',
       }}
     >
       <div className="blob blob-1" />

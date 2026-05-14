@@ -24,8 +24,8 @@ export default function IdeaDetailPage() {
     <div className="min-h-screen">
       <AmbientBackground />
       <NavBar />
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <Link to="/ideas" className="inline-flex items-center gap-1 text-white/50 hover:text-white text-sm mb-6 transition-colors">
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        <Link to="/" className="inline-flex items-center gap-1 text-white/50 hover:text-white text-sm mb-6 transition-colors">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
           </svg>

@@ -12,9 +12,19 @@ export default function IdeasPage() {
     <div className="min-h-screen">
       <AmbientBackground />
       <NavBar />
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6" style={{ animation: 'enterFade 0.3s var(--spring-easing) both' }}>
-          <h1 className="text-2xl font-bold text-white">Innovation Ideas</h1>
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        {/* Hero */}
+        <div className="mb-6">
+          <h1 className="hero-title">
+            <span className="hero-line hero-line-1 text-white">Your ideas</span>
+            <span className="hero-line hero-line-2">shape the company<span className="cursor">_</span></span>
+          </h1>
+        </div>
+        {/* Actions */}
+        <div
+          className="flex justify-end mb-6"
+          style={{ animation: 'enterFade 0.3s var(--spring-easing) 0.5s both', opacity: 0 }}
+        >
           <Link to="/ideas/new">
             <Button>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
