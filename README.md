@@ -157,3 +157,11 @@ Run the task generation workflow for the Innova core features implementation pla
 **[13]** Commit.
 
 ---
+
+**[14]** /speckit-implement
+
+---
+
+**[15]** Commit.
+
+---

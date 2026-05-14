@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -File \".specify/scripts/powershell/check-prerequisites.ps1\" -Json -RequireTasks -IncludeTasks)",
+      "Bash(powershell -ExecutionPolicy Bypass -File \".specify/scripts/powershell/check-prerequisites.ps1\" -Json -RequireTasks -IncludeTasks)",
+      "Bash(ls -la)",
+      "Bash(dir /b)",
+      "Bash(mkdir backend *)",
+      "Bash(mkdir backend/src)",
+      "Bash(mkdir backend/src/db)",
+      "Bash(mkdir backend/src/middleware)",
+      "Bash(mkdir backend/src/routes)",
+      "Bash(npm install *)",
+      "Bash(npm create *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(node_modules/.bin/tailwindcss init *)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d['version']\\)\")",
+      "Bash(node -e \"const p=require\\('./node_modules/tailwindcss/package.json'\\); console.log\\(p.version\\)\")",
+      "Bash(node node_modules/tailwindcss/lib/cli.js init -p)",
+      "Bash(npm test *)",
+      "Bash(node_modules/.bin/vitest.cmd run *)",
+      "Bash(node node_modules/vitest/vitest.mjs run)",
+      "Bash(dir \"c:\\\\Users\\\\Berkay\\\\Desktop\\\\EPAM\\\\Labs\\\\Innova\\\\backend\\\\node_modules\")",
+      "Bash(npm rebuild *)",
+      "Bash(node -e \"const db = require\\('better-sqlite3'\\)\\(':memory:'\\); console.log\\('better-sqlite3 OK:', db.pragma\\('journal_mode=WAL'\\)\\);\")",
+      "Bash(npm uninstall *)",
+      "Bash(node node_modules/.bin/tsc --noEmit)",
+      "Bash(node node_modules/typescript/bin/tsc --noEmit)",
+      "Bash(node node_modules/vite/bin/vite.js build)"
+    ]
+  }
+}

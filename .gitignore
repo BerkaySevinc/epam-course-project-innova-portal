@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded files (served from backend/uploads/)
+backend/uploads/
+uploads/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Stryker mutation reports
+.stryker-tmp/
+reports/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# TypeScript
+*.tsbuildinfo
+
+# Playwright
+test-results/
+playwright-report/
