@@ -129,3 +129,7 @@ Status tracking for submitted ideas: submitted → under review → accepted/rej
 Admin can accept or reject an idea with comments
 
 ---
+
+**[8]** /speckit-clarify
+
+---

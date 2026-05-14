@@ -121,9 +121,9 @@ comment on acceptance or rejection. The submitter sees the updated status and th
 ### Edge Cases
 
 - What happens when a user submits an idea and their account is later deleted?
-- How does the system behave if a file upload fails mid-submission?
+- If a file upload fails mid-submission, the entire idea submission is rolled back. The user receives a clear error message and the form remains populated so they can retry.
 - Can an idea's status be moved backward (e.g., from "Under Review" back to "Submitted")?
-- What happens if two admins attempt to evaluate the same idea simultaneously?
+- If two admins evaluate the same idea simultaneously, the last write wins. No locking mechanism is applied.
 
 ## Requirements *(mandatory)*
 
@@ -136,7 +136,7 @@ comment on acceptance or rejection. The submitter sees the updated status and th
 - **FR-005**: All portal features MUST be accessible only to authenticated users.
 - **FR-006**: Authenticated employees MUST be able to submit an idea with a title, description,
   and category.
-- **FR-007**: The idea submission form MUST support attaching a single file.
+- **FR-007**: The idea submission form MUST support attaching a single file. Permitted types: PDF, DOCX, PPTX, XLSX, PNG, JPG, GIF. Maximum file size: 10 MB. Files outside these constraints MUST be rejected with a clear error message before submission.
 - **FR-008**: Every submitted idea MUST be assigned the status "Submitted" upon creation.
 - **FR-009**: The system MUST support exactly four idea statuses: Submitted, Under Review,
   Accepted, Rejected.
@@ -145,6 +145,10 @@ comment on acceptance or rejection. The submitter sees the updated status and th
 - **FR-011**: The idea listing MUST display each idea's title, category, submission date, and
   current status. The submitter's identity MUST be hidden from regular employees but visible to
   admins.
+- **FR-011a**: Each idea in the listing MUST be navigable to a dedicated detail page. The detail
+  page MUST display the full description, category, submission date, status, file attachment (if
+  any), and the admin's comment (if a decision has been made). The submitter's identity follows
+  the same visibility rule as the listing: hidden from employees, visible to admins.
 - **FR-012**: Admins MUST be able to transition an idea's status through the pipeline:
   Submitted → Under Review → Accepted or Rejected.
 - **FR-013**: Admins MUST provide a written comment when accepting or rejecting an idea.
@@ -177,13 +181,15 @@ comment on acceptance or rejection. The submitter sees the updated status and th
   an undefined state.
 - **SC-005**: An unauthenticated user cannot access any idea data or submit any form under
   any circumstances.
+- **SC-006**: A user session expires after 8 hours of issue time. Upon expiry, the user is
+  redirected to the login page and must re-authenticate. No automatic session renewal occurs.
 
 ## Assumptions
 
 - Users register with a standard email and password. No EPAM Single Sign-On (SSO) integration
   is in scope for this phase.
-- A single file attachment per idea is supported. File type and size limits follow reasonable
-  defaults (e.g., common document/image formats, up to a few MB).
+- A single file attachment per idea is supported. Permitted types: PDF, DOCX, PPTX, XLSX, PNG,
+  JPG, GIF. Maximum file size: 10 MB.
 - The status progression is one-directional: an idea cannot be moved backward through the
   pipeline once advanced.
 - There is no notification system (email alerts, in-app notifications) in scope for this phase.
@@ -195,3 +201,13 @@ comment on acceptance or rejection. The submitter sees the updated status and th
   detail views). Only admins can see who submitted an idea.
 - Admin accounts are created by directly seeding the database at deployment. No admin
   self-registration or in-app role promotion exists.
+
+## Clarifications
+
+### Session 2026-05-15
+
+- Q: Does clicking on an idea in the listing open a dedicated detail page, or is all information shown inline? → A: A separate dedicated detail page opens, showing the full description, file attachment, and admin comment.
+- Q: If a file upload fails during idea submission, should the entire submission be rolled back or should the idea be saved without the file? → A: The entire submission is rolled back; the user sees a clear error message and the form remains populated for retry.
+- Q: What are the specific allowed file types and maximum file size for attachments? → A: PDF, DOCX, PPTX, XLSX, PNG, JPG, GIF; maximum 10 MB.
+- Q: How long should a JWT session token remain valid, and what happens when it expires? → A: 8-hour token; on expiry the user is redirected to the login page and must re-authenticate (no auto-refresh).
+- Q: If two admins evaluate the same idea simultaneously, what should happen? → A: Last-write-wins; no locking mechanism required.
