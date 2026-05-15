@@ -8,6 +8,16 @@
 
 <br>
 
+## Demonstration
+
+<video src="media/Berkay Sevinç Course Project.mp4" controls width="100%"></video>
+
+<br>
+
+---
+
+<br>
+
 ## Course Phase Coverage
 
 | Spec | Description | Course Phases |
@@ -616,6 +626,14 @@ Commit.
 
 <br>
 
+## Step 43
 
+Added the project demonstration video (`media/Berkay Sevinç Course Project.mp4`) to `README.md` under a new "Demonstration" section, placed after the introductory description and before the "Course Phase Coverage" table.
+
+<br>
+
+---
+
+<br>
 
 
