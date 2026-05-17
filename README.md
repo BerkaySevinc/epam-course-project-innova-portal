@@ -8,7 +8,7 @@
 
 <br>
 
-## Demonstration
+## Presentation
 
 <video src="media/Berkay Sevinç Course Project.mp4" controls width="100%"></video>
 
